@@ -14,6 +14,7 @@ import com.safehome.service.AuditService;
 import com.safehome.service.MqttGatewayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +42,10 @@ public class AlertServiceImpl implements AlertService {
 
     // Service d'audit pour enregistrer chaque action de sécurité
     private final AuditService auditService;
+
+    // Préfixe des topics MQTT (identique à celui de la maquette 3D)
+    @Value("${mqtt.topic.prefix:safehome_charo_x789}")
+    private String topicPrefix;
 
     /**
      * Retourne l'historique complet de toutes les alertes par ordre chronologique inversé.
@@ -169,7 +174,7 @@ public class AlertServiceImpl implements AlertService {
         }
 
         // 2. Publication d'un message d'alarme générale sur MQTT
-        mqttGatewayService.publish("safehome_charo_x789/home/security/alarm", "{\"alarm\": \"TRIGGERED\", \"mode\": \"EMERGENCY\"}");
+        mqttGatewayService.publish(topicPrefix + "/home/security/alarm", "{\"alarm\": \"TRIGGERED\", \"mode\": \"EMERGENCY\"}");
 
         // 3. Enregistrement de l'alerte critique en BDD
         Alert emergencyAlert = Alert.builder()

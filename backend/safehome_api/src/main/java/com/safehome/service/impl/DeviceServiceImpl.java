@@ -2,20 +2,29 @@ package com.safehome.service.impl;
 
 import com.safehome.dto.device.DeviceCommandRequest;
 import com.safehome.dto.device.DeviceResponse;
+import com.safehome.model.Alert;
 import com.safehome.model.Device;
+import com.safehome.model.enums.AlertSeverity;
 import com.safehome.model.enums.DeviceType;
+import com.safehome.model.enums.PresetScenario;
 import com.safehome.model.enums.ZoneType;
+import com.safehome.repository.AlertRepository;
 import com.safehome.repository.DeviceRepository;
 import com.safehome.service.AuditService;
 import com.safehome.service.DeviceService;
 import com.safehome.service.MqttGatewayService;
+import com.safehome.service.RoutineService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Implémentation du service DeviceService.
@@ -35,6 +44,23 @@ public class DeviceServiceImpl implements DeviceService {
 
     // Service d'audit traçant les ordres de commande émis par les utilisateurs
     private final AuditService auditService;
+
+    // Repository des alertes, alimenté par les capteurs remontant une détection via MQTT
+    private final AlertRepository alertRepository;
+
+    // Service des scénarios, pour la règle automatique "Si fumée -> Sécurité Incendie"
+    private final RoutineService routineService;
+
+    // Actionneurs dont l'état est republié vers la maquette lors d'une demande de synchronisation
+    private static final Set<DeviceType> ACTUATORS =
+            EnumSet.of(DeviceType.LIGHT, DeviceType.LOCK, DeviceType.SHUTTER, DeviceType.THERMOSTAT);
+
+    // Fenêtre anti-doublon : une alerte déjà créée (ex: /api/alerts/simulate) n'est pas recréée
+    private static final long ALERT_DEDUP_SECONDS = 30;
+
+    private static final Pattern SMOKE_ALERT = Pattern.compile("\"alert\"\\s*:\\s*true");
+    private static final Pattern WATER_ALERT = Pattern.compile("\"(leak_detected|alert)\"\\s*:\\s*true");
+    private static final Pattern MOTION_ALERT = Pattern.compile("\"(motion|alert)\"\\s*:\\s*true");
 
     /**
      * Retourne la totalité des appareils du domicile.
@@ -143,6 +169,9 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Mise à jour de chacun des appareils trouvés
         for (Device device : devices) {
+            // Front montant d'un capteur (repos -> détection) : on mémorise l'état précédent
+            boolean wasTriggered = isTriggered(type, device.getStateValue());
+
             // Actualisation du statut sérialisé
             device.setStateValue(statePayload);
             // Indique que l'appareil est actif et en ligne
@@ -151,6 +180,74 @@ public class DeviceServiceImpl implements DeviceService {
             deviceRepository.save(device);
 
             log.info("Mise à jour état reçu MQTT pour '{}' ({}) : {}", device.getName(), zone, statePayload);
+
+            if (!wasTriggered && isTriggered(type, statePayload)) {
+                raiseSensorAlert(device);
+            }
+        }
+    }
+
+    /**
+     * Republie sur les topics /set l'état mémorisé en BDD de tous les actionneurs,
+     * afin qu'une maquette 3D qui vient de se connecter affiche l'état réel de la maison.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public void publishActuatorStates() {
+        List<Device> actuators = deviceRepository.findAll().stream()
+                .filter(d -> ACTUATORS.contains(d.getType()) && d.getStateValue() != null)
+                .toList();
+
+        for (Device device : actuators) {
+            mqttGatewayService.publishCommand(device.getZone(), device.getType(), device.getStateValue());
+        }
+        log.info("Synchronisation maquette : {} états d'actionneurs republiés", actuators.size());
+    }
+
+    /**
+     * Indique si le payload d'un capteur correspond à une détection active.
+     */
+    private boolean isTriggered(DeviceType type, String payload) {
+        if (payload == null) {
+            return false;
+        }
+        return switch (type) {
+            case SMOKE_SENSOR -> SMOKE_ALERT.matcher(payload).find();
+            case WATER_LEAK -> WATER_ALERT.matcher(payload).find();
+            case PIR -> MOTION_ALERT.matcher(payload).find();
+            default -> false;
+        };
+    }
+
+    /**
+     * Crée l'alerte correspondant à une détection remontée par un capteur (maquette 3D ou capteur réel)
+     * et applique la règle Si/Alors du cahier des charges pour l'incendie.
+     */
+    private void raiseSensorAlert(Device device) {
+        ZoneType zone = device.getZone();
+        boolean recentAlert = alertRepository.existsByZoneAndIsResolvedFalseAndTimestampAfter(
+                zone, LocalDateTime.now().minusSeconds(ALERT_DEDUP_SECONDS));
+
+        if (!recentAlert) {
+            AlertSeverity severity = device.getType() == DeviceType.PIR ? AlertSeverity.WARNING : AlertSeverity.CRITICAL;
+            String message = switch (device.getType()) {
+                case SMOKE_SENSOR -> "Fumée détectée : " + device.getName();
+                case WATER_LEAK -> "Fuite d'eau détectée : " + device.getName();
+                default -> "Mouvement détecté : " + device.getName();
+            };
+            alertRepository.save(Alert.builder()
+                    .zone(zone)
+                    .severity(severity)
+                    .message(message)
+                    .isResolved(false)
+                    .build());
+            auditService.log("CAPTEUR_MQTT", "ALERTE_CAPTEUR", message);
+            log.warn("Alerte capteur créée [{}] {} : {}", severity, zone, message);
+        }
+
+        // Mode "Sécurité Incendie" : si fumée détectée -> déverrouiller les issues et ouvrir les volets
+        if (device.getType() == DeviceType.SMOKE_SENSOR) {
+            routineService.triggerPresetScenario(PresetScenario.SECURITE_INCENDIE, "SYSTEM_AUTO_INCENDIE");
         }
     }
 }

@@ -83,6 +83,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Autorise l'accès public au endpoint d'authentification (/api/auth/login)
                         .requestMatchers("/api/auth/**").permitAll()
+                        // Endpoint de supervision public (réveil Render par la maquette 3D)
+                        .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                         // Autorise l'accès public à la documentation interactive Swagger UI & OpenAPI
                         .requestMatchers(
                                 "/swagger-ui/**",

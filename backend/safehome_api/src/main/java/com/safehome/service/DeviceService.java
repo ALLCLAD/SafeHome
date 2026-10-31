@@ -63,4 +63,9 @@ public interface DeviceService {
      * @param statePayload Le nouvel état reçu.
      */
     void updateDeviceStatus(ZoneType zone, DeviceType type, String statePayload);
+
+    /**
+     * Republie l'état des actionneurs sur MQTT (synchronisation initiale de la maquette 3D).
+     */
+    void publishActuatorStates();
 }

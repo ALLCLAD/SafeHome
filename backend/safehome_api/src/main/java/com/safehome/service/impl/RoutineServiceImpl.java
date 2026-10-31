@@ -15,6 +15,7 @@ import com.safehome.service.MqttGatewayService;
 import com.safehome.service.RoutineService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,10 @@ public class RoutineServiceImpl implements RoutineService {
 
     // Service d'audit traçant les automatisations
     private final AuditService auditService;
+
+    // Préfixe des topics MQTT (identique à celui de la maquette 3D)
+    @Value("${mqtt.topic.prefix:safehome_charo_x789}")
+    private String topicPrefix;
 
     /**
      * Exécute un scénario prédéfini en 1 clic selon les spécifications exactes du cahier des charges :
@@ -136,7 +141,7 @@ public class RoutineServiceImpl implements RoutineService {
         }
 
         // Publication de l'événement global sur MQTT
-        mqttGatewayService.publish("safehome_charo_x789/home/scenarios/active",
+        mqttGatewayService.publish(topicPrefix + "/home/scenarios/active",
                 String.format("{\"scenario\": \"%s\", \"triggeredBy\": \"%s\"}", scenario.name(), userEmail));
 
         // Journalisation dans l'AuditLog
@@ -263,7 +268,7 @@ public class RoutineServiceImpl implements RoutineService {
                 .orElseThrow(() -> new NoSuchElementException("Routine introuvable : " + id));
 
         // Publication de l'action de la routine sur MQTT
-        mqttGatewayService.publish("safehome_charo_x789/home/routines/" + routine.getId() + "/run", routine.getActionPayload());
+        mqttGatewayService.publish(topicPrefix + "/home/routines/" + routine.getId() + "/run", routine.getActionPayload());
 
         auditService.log(userEmail, "EXECUTION_ROUTINE", routine.getName());
         log.info("Routine exécutée : '{}' ({})", routine.getName(), routine.getActionPayload());

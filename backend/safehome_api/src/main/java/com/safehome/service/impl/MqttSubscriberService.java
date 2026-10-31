@@ -51,6 +51,12 @@ public class MqttSubscriberService {
                     // Segment représentant le nom de l'équipement (ex: light, door, smoke)
                     String deviceStr = parts[parts.length - 2].toLowerCase();
 
+                    // Demande de synchronisation de la maquette 3D : {prefix}/home/system/sync/status
+                    if ("SYSTEM".equals(zoneStr) && "sync".equals(deviceStr)) {
+                        deviceService.publishActuatorStates();
+                        return;
+                    }
+
                     // Conversion du segment zone vers ZoneType
                     ZoneType zone = ZoneType.valueOf(zoneStr);
                     // Résolution du type d'équipement vers DeviceType

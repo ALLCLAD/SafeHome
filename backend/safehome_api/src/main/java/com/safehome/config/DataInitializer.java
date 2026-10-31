@@ -107,6 +107,13 @@ public class DataInitializer implements CommandLineRunner {
 
             log.info("Parc d'équipements domotiques initialisé avec succès !");
         }
+
+        // Serrure connectée de la porte d'entrée (cahier des charges, zone Salon) :
+        // ajoutée aussi sur une base déjà initialisée pour que les scénarios NUIT / INCENDIE la pilotent
+        if (deviceRepository.findByZoneAndType(ZoneType.SALON, DeviceType.LOCK).isEmpty()) {
+            createDevice("Serrure Porte d'Entrée", ZoneType.SALON, DeviceType.LOCK, "{\"state\": \"LOCKED\", \"open\": false}");
+            log.info("Équipement ajouté : Serrure Porte d'Entrée (SALON)");
+        }
     }
 
     /**
