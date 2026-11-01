@@ -105,6 +105,11 @@
 		</dependency>
 
 		<!-- 3. Spring Integration MQTT : Pour connecter votre backend au broker HiveMQ et gérer l'IoT en temps réel -->
+		<!-- Le starter active Spring Integration (sans lui, les @ServiceActivator MQTT sont ignorés sous Spring Boot 4) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-integration</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.integration</groupId>
 			<artifactId>spring-integration-mqtt</artifactId>
