@@ -91,6 +91,8 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         // Endpoint de supervision public (réveil Render par la maquette 3D)
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                        // Endpoint de ping pour UptimeRobot (keep-alive Render sans DB)
+                        .requestMatchers(HttpMethod.GET, "/api/ping", "/ping").permitAll()
                         // Autorise l'accès public à la documentation interactive Swagger UI & OpenAPI
                         .requestMatchers(
                                 "/swagger-ui/**",
