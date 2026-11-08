@@ -1,8 +1,8 @@
 package com.safehome.service;
 
-import com.safehome.dto.routine.RoutineRequest;
-import com.safehome.dto.routine.RoutineResponse;
-import com.safehome.dto.routine.ScenarioExecutionResult;
+import com.safehome.dto.request.routine.RoutineRequest;
+import com.safehome.dto.response.routine.RoutineResponse;
+import com.safehome.dto.response.routine.ScenarioExecutionResult;
 import com.safehome.model.enums.PresetScenario;
 
 import java.util.List;
@@ -50,23 +50,23 @@ public interface RoutineService {
      * Met à jour une routine existante.
      *
      * @param id Identifiant de la routine à modifier.
-     * @param request Nouvelles valeurs.
+     * @param request Nouvelles données.
      * @param userEmail Email de l'utilisateur.
      * @return La routine mise à jour.
      */
     RoutineResponse updateRoutine(Long id, RoutineRequest request, String userEmail);
 
     /**
-     * Active ou désactive rapidement une routine (toggle en 1 clic).
+     * Active ou désactive une routine.
      *
      * @param id Identifiant de la routine.
      * @param userEmail Email de l'utilisateur.
-     * @return La routine avec son nouvel état.
+     * @return La routine modifiée.
      */
     RoutineResponse toggleRoutine(Long id, String userEmail);
 
     /**
-     * Supprime une routine.
+     * Supprime définitivement une routine.
      *
      * @param id Identifiant de la routine à supprimer.
      * @param userEmail Email de l'utilisateur.
@@ -74,7 +74,7 @@ public interface RoutineService {
     void deleteRoutine(Long id, String userEmail);
 
     /**
-     * Exécute manuellement une routine par son identifiant.
+     * Déclenche manuellement une routine.
      *
      * @param id Identifiant de la routine.
      * @param userEmail Email de l'utilisateur.

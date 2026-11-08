@@ -1,7 +1,7 @@
 package com.safehome.service;
 
-import com.safehome.dto.auth.AuthResponse;
-import com.safehome.dto.auth.LoginRequest;
+import com.safehome.dto.request.auth.LoginRequest;
+import com.safehome.dto.response.auth.AuthResponse;
 
 /**
  * Contrat de service pour la gestion de l'authentification (Écran 4 du cahier des charges).

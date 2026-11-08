@@ -1,5 +1,6 @@
-package com.safehome.dto.auth;
+package com.safehome.dto.request.auth;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -10,14 +11,14 @@ import jakarta.validation.constraints.NotBlank;
  * @param email L'adresse email du compte utilisateur (doit être valide et non vide).
  * @param password Le mot de passe associé au compte utilisateur (non vide).
  */
+@Schema(description = "Requête d'authentification utilisateur")
 public record LoginRequest(
-        // Validation : le champ ne peut pas être null ni composé uniquement d'espaces
+        @Schema(description = "Email de l'utilisateur", example = "admin@safehome.local")
         @NotBlank(message = "L'adresse email est requise")
-        // Validation : vérifie le respect du format standard email RFC
         @Email(message = "Format d'email invalide")
         String email,
 
-        // Validation : le mot de passe est obligatoire pour authentifier la session
+        @Schema(description = "Mot de passe de l'utilisateur", example = "Admin1234!")
         @NotBlank(message = "Le mot de passe est requis")
         String password
 ) {

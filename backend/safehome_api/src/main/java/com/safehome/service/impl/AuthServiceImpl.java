@@ -1,8 +1,8 @@
 package com.safehome.service.impl;
 
 import com.safehome.config.security.JwtUtils;
-import com.safehome.dto.auth.AuthResponse;
-import com.safehome.dto.auth.LoginRequest;
+import com.safehome.dto.request.auth.LoginRequest;
+import com.safehome.dto.response.auth.AuthResponse;
 import com.safehome.model.User;
 import com.safehome.repository.UserRepository;
 import com.safehome.service.AuditService;

@@ -1,4 +1,6 @@
-package com.safehome.dto.auth;
+package com.safehome.dto.response.auth;
+
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * DTO représentant la réponse renvoyée suite à une authentification réussie.
@@ -12,25 +14,27 @@ package com.safehome.dto.auth;
  * @param fullName Le nom complet de l'utilisateur.
  * @param role Le rôle unique assigné (ROLE_USER).
  */
+@Schema(description = "Réponse d'authentification réussie avec jeton JWT")
 public record AuthResponse(
-        // Le jeton JWT encodé
+        @Schema(description = "Jeton JWT signé")
         String token,
-        // Le préfixe standard du header Authorization HTTP (Bearer)
+
+        @Schema(description = "Type de jeton d'autorisation", example = "Bearer")
         String type,
-        // L'identifiant unique en base de données
+
+        @Schema(description = "Identifiant utilisateur")
         Long id,
-        // L'adresse email du compte connecté
+
+        @Schema(description = "Adresse email de l'utilisateur")
         String email,
-        // Le nom et prénom complet de l'utilisateur
+
+        @Schema(description = "Nom complet de l'utilisateur")
         String fullName,
-        // Le rôle (ROLE_USER)
+
+        @Schema(description = "Rôle applicatif assigné")
         String role
 ) {
-    /**
-     * Constructeur compact avec valeur par défaut pour le type de token ("Bearer").
-     */
     public AuthResponse(String token, Long id, String email, String fullName, String role) {
-        // Appelle le constructeur canonique avec "Bearer" par défaut
         this(token, "Bearer", id, email, fullName, role);
     }
 }

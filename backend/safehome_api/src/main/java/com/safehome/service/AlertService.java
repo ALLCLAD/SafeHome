@@ -1,7 +1,7 @@
 package com.safehome.service;
 
-import com.safehome.dto.alert.AlertResponse;
-import com.safehome.dto.alert.SimulateIncidentRequest;
+import com.safehome.dto.request.alert.SimulateIncidentRequest;
+import com.safehome.dto.response.alert.AlertResponse;
 import com.safehome.model.enums.AlertSeverity;
 import com.safehome.model.enums.ZoneType;
 
@@ -48,26 +48,26 @@ public interface AlertService {
      * Enregistre l'alerte en BDD, publie l'état sur MQTT et trace l'événement dans l'audit.
      *
      * @param request Paramètres de simulation d'incident.
-     * @param userEmail Email de l'utilisateur ayant déclenché la simulation.
-     * @return L'alerte créée.
+     * @param userEmail Utilisateur ayant initié la simulation.
+     * @return L'alerte créée et persistée.
      */
     AlertResponse simulateIncident(SimulateIncidentRequest request, String userEmail);
 
     /**
-     * Déclenche la procédure d'urgence générale (Bouton d'urgence - Écran 2).
-     * Verrouille l'ensemble des portes et garages, génère une alerte CRITICAL,
-     * notifie le broker MQTT et consigne l'action dans l'audit.
+     * Déclenche immédiatement l'alarme d'urgence générale.
+     * Active le buzzer MQTT, allume tous les éclairages en alerte,
+     * crée une alerte CRITICAL et consigne dans l'audit.
      *
-     * @param userEmail Email de l'utilisateur activant l'urgence.
-     * @return L'alerte d'urgence générée.
+     * @param userEmail Utilisateur ayant pressé le bouton d'urgence.
+     * @return L'alerte CRITICAL générée.
      */
     AlertResponse triggerEmergency(String userEmail);
 
     /**
-     * Acquitte ou marque une alerte comme résolue.
+     * Marque une alerte comme acquittée / résolue.
      *
-     * @param id Identifiant de l'alerte à résoudre.
-     * @param userEmail Email de l'utilisateur acquittant l'alerte.
+     * @param id Identifiant de l'alerte.
+     * @param userEmail Utilisateur ayant résolu l'incident.
      * @return L'alerte mise à jour.
      */
     AlertResponse resolveAlert(Long id, String userEmail);

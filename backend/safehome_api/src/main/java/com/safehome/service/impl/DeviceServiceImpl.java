@@ -1,7 +1,8 @@
 package com.safehome.service.impl;
 
-import com.safehome.dto.device.DeviceCommandRequest;
-import com.safehome.dto.device.DeviceResponse;
+import com.safehome.dto.request.device.DeviceCommandRequest;
+import com.safehome.dto.response.device.DeviceResponse;
+import com.safehome.exception.ResourceNotFoundException;
 import com.safehome.model.Alert;
 import com.safehome.model.Device;
 import com.safehome.model.enums.AlertSeverity;
@@ -117,7 +118,7 @@ public class DeviceServiceImpl implements DeviceService {
     public DeviceResponse getDeviceById(Long id) {
         // Recherche en base avec exception si non trouvé
         Device device = deviceRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Équipement non trouvé avec l'id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Équipement non trouvé avec l'id : " + id));
 
         // Conversion en DTO record
         return DeviceResponse.fromEntity(device);
@@ -137,7 +138,7 @@ public class DeviceServiceImpl implements DeviceService {
     public DeviceResponse sendCommand(Long id, DeviceCommandRequest request, String userEmail) {
         // Récupération de l'appareil en BDD
         Device device = deviceRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Équipement introuvable avec l'id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Équipement introuvable avec l'id : " + id));
 
         // Mise à jour de l'état en base de données avec le payload de la commande
         device.setStateValue(request.command());

@@ -1,10 +1,15 @@
 package com.safehome.controller;
 
-import com.safehome.dto.device.DeviceCommandRequest;
-import com.safehome.dto.device.DeviceResponse;
+import com.safehome.dto.request.device.DeviceCommandRequest;
+import com.safehome.dto.response.device.DeviceResponse;
 import com.safehome.model.enums.DeviceType;
 import com.safehome.model.enums.ZoneType;
 import com.safehome.service.DeviceService;
+import com.safehome.utils.AppConstants;
+import com.safehome.utils.SecurityUtils;
+import com.safehome.wrappers.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,77 +25,63 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/devices")
 @RequiredArgsConstructor
+@Tag(name = "Équipements Domotiques", description = "Consultation et pilotage des actionneurs/capteurs")
 public class DeviceController {
 
-    // Injection du contrat de service DeviceService (respect du principe DIP de SOLID)
     private final DeviceService deviceService;
 
     /**
      * Récupère l'ensemble des équipements de la maison avec leur état actuel.
-     *
-     * @return Liste complète des appareils au format DTO record.
      */
     @GetMapping
-    public ResponseEntity<List<DeviceResponse>> getAllDevices() {
+    @Operation(summary = "Lister tous les équipements de la maison")
+    public ResponseEntity<ApiResponse<List<DeviceResponse>>> getAllDevices() {
         List<DeviceResponse> devices = deviceService.getAllDevices();
-        return ResponseEntity.ok(devices);
+        return ResponseEntity.ok(ApiResponse.ok(devices));
     }
 
     /**
      * Filtre les équipements par zone (SALON, CUISINE, CHAMBRE, GARAGE).
-     *
-     * @param zone La zone géographique demandée.
-     * @return Liste des équipements de cette pièce.
      */
     @GetMapping("/zone/{zone}")
-    public ResponseEntity<List<DeviceResponse>> getDevicesByZone(@PathVariable ZoneType zone) {
+    @Operation(summary = "Lister les équipements d'une zone géographique spécifique")
+    public ResponseEntity<ApiResponse<List<DeviceResponse>>> getDevicesByZone(@PathVariable ZoneType zone) {
         List<DeviceResponse> devices = deviceService.getDevicesByZone(zone);
-        return ResponseEntity.ok(devices);
+        return ResponseEntity.ok(ApiResponse.ok(devices));
     }
 
     /**
      * Filtre les équipements par type matériel (LIGHT, LOCK, PIR, etc.).
-     *
-     * @param type Le type d'équipement demandé.
-     * @return Liste des appareils du type spécifié.
      */
     @GetMapping("/type/{type}")
-    public ResponseEntity<List<DeviceResponse>> getDevicesByType(@PathVariable DeviceType type) {
+    @Operation(summary = "Lister les équipements selon leur type matériel")
+    public ResponseEntity<ApiResponse<List<DeviceResponse>>> getDevicesByType(@PathVariable DeviceType type) {
         List<DeviceResponse> devices = deviceService.getDevicesByType(type);
-        return ResponseEntity.ok(devices);
+        return ResponseEntity.ok(ApiResponse.ok(devices));
     }
 
     /**
      * Récupère le détail d'un équipement à partir de son identifiant numérique.
-     *
-     * @param id L'identifiant de l'appareil.
-     * @return Les détails de l'appareil.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<DeviceResponse> getDeviceById(@PathVariable Long id) {
+    @Operation(summary = "Obtenir le détail d'un équipement par son ID")
+    public ResponseEntity<ApiResponse<DeviceResponse>> getDeviceById(@PathVariable Long id) {
         DeviceResponse device = deviceService.getDeviceById(id);
-        return ResponseEntity.ok(device);
+        return ResponseEntity.ok(ApiResponse.ok(device));
     }
 
     /**
-     * Transmet un ordre de commande à un équipement actionneur (allumer/éteindre, ouvrir/fermer, etc.).
-     *
-     * @param id L'identifiant de l'équipement commandé.
-     * @param request Le payload de la commande encapsulé dans un record.
-     * @param authentication Informations sur l'utilisateur connecté émettant la requête.
-     * @return Le statut mis à jour de l'équipement.
+     * Transmet un ordre de commande à un équipement actionneur.
      */
     @PostMapping("/{id}/command")
-    public ResponseEntity<DeviceResponse> sendCommand(
+    @Operation(summary = "Envoyer une commande d'action à un équipement")
+    public ResponseEntity<ApiResponse<DeviceResponse>> sendCommand(
             @PathVariable Long id,
             @Valid @RequestBody DeviceCommandRequest request,
             Authentication authentication) {
 
-        // Extraction de l'email de l'utilisateur authentifié
-        String userEmail = authentication != null ? authentication.getName() : "ANONYMOUS";
-
-        // Exécution de la commande et retour du résultat
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
         DeviceResponse updatedDevice = deviceService.sendCommand(id, request, userEmail);
-        return ResponseEntity.ok(updatedDevice);
+        return ResponseEntity.ok(ApiResponse.ok(AppConstants.MSG_DEVICE_UPDATED, updatedDevice));
     }
 }

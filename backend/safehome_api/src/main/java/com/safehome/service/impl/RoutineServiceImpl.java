@@ -1,8 +1,9 @@
 package com.safehome.service.impl;
 
-import com.safehome.dto.routine.RoutineRequest;
-import com.safehome.dto.routine.RoutineResponse;
-import com.safehome.dto.routine.ScenarioExecutionResult;
+import com.safehome.dto.request.routine.RoutineRequest;
+import com.safehome.dto.response.routine.RoutineResponse;
+import com.safehome.dto.response.routine.ScenarioExecutionResult;
+import com.safehome.exception.ResourceNotFoundException;
 import com.safehome.model.Device;
 import com.safehome.model.Routine;
 import com.safehome.model.enums.DeviceType;
@@ -174,7 +175,7 @@ public class RoutineServiceImpl implements RoutineService {
     @Transactional(readOnly = true)
     public RoutineResponse getRoutineById(Long id) {
         Routine routine = routineRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Routine non trouvée avec l'id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Routine non trouvée avec l'id : " + id));
         return RoutineResponse.fromEntity(routine);
     }
 
@@ -208,7 +209,7 @@ public class RoutineServiceImpl implements RoutineService {
     @Transactional
     public RoutineResponse updateRoutine(Long id, RoutineRequest request, String userEmail) {
         Routine routine = routineRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Routine introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Routine introuvable : " + id));
 
         routine.setName(request.name());
         routine.setTriggerType(request.triggerType());
@@ -232,7 +233,7 @@ public class RoutineServiceImpl implements RoutineService {
     @Transactional
     public RoutineResponse toggleRoutine(Long id, String userEmail) {
         Routine routine = routineRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Routine introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Routine introuvable : " + id));
 
         routine.setIsActive(!routine.getIsActive());
         Routine updated = routineRepository.save(routine);
@@ -251,7 +252,7 @@ public class RoutineServiceImpl implements RoutineService {
     @Transactional
     public void deleteRoutine(Long id, String userEmail) {
         Routine routine = routineRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Routine introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Routine introuvable : " + id));
 
         routineRepository.delete(routine);
         auditService.log(userEmail, "SUPPRESSION_ROUTINE", routine.getName());
@@ -265,7 +266,7 @@ public class RoutineServiceImpl implements RoutineService {
     @Transactional
     public void executeRoutine(Long id, String userEmail) {
         Routine routine = routineRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Routine introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Routine introuvable : " + id));
 
         // Publication de l'action de la routine sur MQTT
         mqttGatewayService.publish(topicPrefix + "/home/routines/" + routine.getId() + "/run", routine.getActionPayload());

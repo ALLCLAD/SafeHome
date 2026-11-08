@@ -1,7 +1,10 @@
 package com.safehome.controller;
 
-import com.safehome.dto.audit.AuditLogResponse;
+import com.safehome.dto.response.audit.AuditLogResponse;
 import com.safehome.service.AuditService;
+import com.safehome.wrappers.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,31 +21,28 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/audit")
 @RequiredArgsConstructor
+@Tag(name = "Journal d'Audit", description = "Historique et traçabilité des actions utilisateurs et système")
 public class AuditLogController {
 
-    // Injection de l'interface AuditService (respect du principe DIP)
     private final AuditService auditService;
 
     /**
      * Récupère l'intégralité du journal d'audit trié par ordre chronologique inversé.
-     *
-     * @return Liste complète des entrées d'audit.
      */
     @GetMapping
-    public ResponseEntity<List<AuditLogResponse>> getAllLogs() {
+    @Operation(summary = "Consulter l'ensemble du journal d'audit chronologique")
+    public ResponseEntity<ApiResponse<List<AuditLogResponse>>> getAllLogs() {
         List<AuditLogResponse> logs = auditService.getAllAuditLogs();
-        return ResponseEntity.ok(logs);
+        return ResponseEntity.ok(ApiResponse.ok(logs));
     }
 
     /**
      * Filtre les logs d'audit par utilisateur.
-     *
-     * @param userId Identifiant de l'utilisateur ciblé.
-     * @return Liste des logs d'audit de cet utilisateur.
      */
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<AuditLogResponse>> getLogsByUser(@PathVariable Long userId) {
+    @Operation(summary = "Filtrer les logs d'audit par identifiant utilisateur")
+    public ResponseEntity<ApiResponse<List<AuditLogResponse>>> getLogsByUser(@PathVariable Long userId) {
         List<AuditLogResponse> logs = auditService.getAuditLogsByUser(userId);
-        return ResponseEntity.ok(logs);
+        return ResponseEntity.ok(ApiResponse.ok(logs));
     }
 }

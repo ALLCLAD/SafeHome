@@ -1,6 +1,7 @@
-package com.safehome.dto.audit;
+package com.safehome.dto.response.audit;
 
 import com.safehome.model.AuditLog;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 
@@ -14,19 +15,23 @@ import java.time.LocalDateTime;
  * @param targetDevice Équipement ou module ciblé.
  * @param timestamp Horodatage de l'événement.
  */
+@Schema(description = "Entrée du journal d'audit et de traçabilité")
 public record AuditLogResponse(
+        @Schema(description = "Identifiant de la trace", example = "1")
         Long id,
+
+        @Schema(description = "Email de l'auteur de l'action", example = "admin@safehome.local")
         String userEmail,
+
+        @Schema(description = "Action réalisée", example = "COMMAND_LIGHT_ON")
         String action,
+
+        @Schema(description = "Équipement ou cible", example = "Lumière Salon")
         String targetDevice,
+
+        @Schema(description = "Horodatage de l'action")
         LocalDateTime timestamp
 ) {
-    /**
-     * Convertit une entité JPA AuditLog en record AuditLogResponse.
-     *
-     * @param log L'entité AuditLog issue de la BDD.
-     * @return L'instance immuable de AuditLogResponse.
-     */
     public static AuditLogResponse fromEntity(AuditLog log) {
         String email = log.getUser() != null ? log.getUser().getEmail() : "SYSTEM";
         return new AuditLogResponse(

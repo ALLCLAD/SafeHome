@@ -1,7 +1,8 @@
 package com.safehome.service.impl;
 
-import com.safehome.dto.alert.AlertResponse;
-import com.safehome.dto.alert.SimulateIncidentRequest;
+import com.safehome.dto.request.alert.SimulateIncidentRequest;
+import com.safehome.dto.response.alert.AlertResponse;
+import com.safehome.exception.ResourceNotFoundException;
 import com.safehome.model.Alert;
 import com.safehome.model.Device;
 import com.safehome.model.enums.AlertSeverity;
@@ -206,7 +207,7 @@ public class AlertServiceImpl implements AlertService {
     public AlertResponse resolveAlert(Long id, String userEmail) {
         // Recherche de l'alerte en BDD
         Alert alert = alertRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Alerte introuvable avec l'identifiant : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Alerte introuvable avec l'identifiant : " + id));
 
         // Mise à jour de l'état de résolution
         alert.setIsResolved(true);

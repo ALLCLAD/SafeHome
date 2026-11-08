@@ -1,8 +1,9 @@
-package com.safehome.dto.alert;
+package com.safehome.dto.response.alert;
 
 import com.safehome.model.Alert;
 import com.safehome.model.enums.AlertSeverity;
 import com.safehome.model.enums.ZoneType;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 
@@ -17,28 +18,27 @@ import java.time.LocalDateTime;
  * @param timestamp L'horodatage précis du déclenchement.
  * @param isResolved Indique si l'incident a été acquitté/résolu par l'utilisateur.
  */
+@Schema(description = "Représentation d'une alerte ou incident de sécurité")
 public record AlertResponse(
-        // Identifiant primaire de l'alerte
+        @Schema(description = "Identifiant de l'alerte", example = "1")
         Long id,
-        // Zone où s'est produit l'incident
+
+        @Schema(description = "Zone géographique concernée", example = "CUISINE")
         ZoneType zone,
-        // Sévérité de l'alerte
+
+        @Schema(description = "Sévérité de l'incident", example = "CRITICAL")
         AlertSeverity severity,
-        // Libellé explicatif de l'anomalie
+
+        @Schema(description = "Message de l'alerte", example = "Fumée détectée")
         String message,
-        // Horodatage de génération
+
+        @Schema(description = "Horodatage de l'événement")
         LocalDateTime timestamp,
-        // Statut de résolution
+
+        @Schema(description = "Statut de résolution", example = "false")
         Boolean isResolved
 ) {
-    /**
-     * Méthode utilitaire de fabrique pour convertir une entité JPA Alert vers ce record.
-     *
-     * @param alert L'entité Alert issue de la base de données.
-     * @return L'instance immuable de AlertResponse correspondante.
-     */
     public static AlertResponse fromEntity(Alert alert) {
-        // Construction du record avec les attributs de l'entité
         return new AlertResponse(
                 alert.getId(),
                 alert.getZone(),

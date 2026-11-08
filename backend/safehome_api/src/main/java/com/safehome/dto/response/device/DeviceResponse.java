@@ -1,8 +1,9 @@
-package com.safehome.dto.device;
+package com.safehome.dto.response.device;
 
 import com.safehome.model.Device;
 import com.safehome.model.enums.DeviceType;
 import com.safehome.model.enums.ZoneType;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 
@@ -18,30 +19,30 @@ import java.time.LocalDateTime;
  * @param isOnline Indique si l'équipement est joignable sur le réseau.
  * @param lastUpdated Horodatage de la dernière synchronisation d'état.
  */
+@Schema(description = "Représentation d'un équipement connecté")
 public record DeviceResponse(
-        // Identifiant primaire de l'équipement
+        @Schema(description = "Identifiant primaire de l'équipement", example = "1")
         Long id,
-        // Libellé de l'appareil
+
+        @Schema(description = "Libellé de l'appareil", example = "Lumière Salon")
         String name,
-        // Zone géographique de la maison
+
+        @Schema(description = "Zone de la maison", example = "SALON")
         ZoneType zone,
-        // Type d'équipement (actionneur ou capteur)
+
+        @Schema(description = "Type matériel", example = "LIGHT")
         DeviceType type,
-        // Valeur sérialisée de l'état
+
+        @Schema(description = "Valeur d'état sérialisée", example = "{\"state\":\"ON\"}")
         String stateValue,
-        // Indicateur de connexion active
+
+        @Schema(description = "Indicateur de connexion active", example = "true")
         Boolean isOnline,
-        // Date de dernière mise à jour
+
+        @Schema(description = "Horodatage de la dernière mise à jour")
         LocalDateTime lastUpdated
 ) {
-    /**
-     * Méthode statique utilitaire permettant de mapper une entité Device JPA vers ce DTO record.
-     *
-     * @param device L'entité Device issue du repository.
-     * @return L'instance immuable de DeviceResponse correspondante.
-     */
     public static DeviceResponse fromEntity(Device device) {
-        // Construction du record avec les données de l'entité
         return new DeviceResponse(
                 device.getId(),
                 device.getName(),

@@ -1,7 +1,7 @@
 package com.safehome.service;
 
-import com.safehome.dto.device.DeviceCommandRequest;
-import com.safehome.dto.device.DeviceResponse;
+import com.safehome.dto.request.device.DeviceCommandRequest;
+import com.safehome.dto.response.device.DeviceResponse;
 import com.safehome.model.enums.DeviceType;
 import com.safehome.model.enums.ZoneType;
 

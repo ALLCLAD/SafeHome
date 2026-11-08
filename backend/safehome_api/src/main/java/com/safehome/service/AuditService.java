@@ -1,6 +1,6 @@
 package com.safehome.service;
 
-import com.safehome.dto.audit.AuditLogResponse;
+import com.safehome.dto.response.audit.AuditLogResponse;
 import com.safehome.model.User;
 
 import java.util.List;

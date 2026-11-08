@@ -1,11 +1,16 @@
 package com.safehome.controller;
 
-import com.safehome.dto.routine.RoutineRequest;
-import com.safehome.dto.routine.RoutineResponse;
-import com.safehome.dto.routine.ScenarioExecutionResult;
-import com.safehome.dto.routine.TriggerScenarioRequest;
+import com.safehome.dto.request.routine.RoutineRequest;
+import com.safehome.dto.request.routine.TriggerScenarioRequest;
+import com.safehome.dto.response.routine.RoutineResponse;
+import com.safehome.dto.response.routine.ScenarioExecutionResult;
 import com.safehome.model.enums.PresetScenario;
 import com.safehome.service.RoutineService;
+import com.safehome.utils.AppConstants;
+import com.safehome.utils.SecurityUtils;
+import com.safehome.wrappers.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,130 +22,132 @@ import java.util.List;
 
 /**
  * Contrôleur REST pour les scénarios automatiques et les routines (Écran 3 du cahier des charges).
- * Permet l'activation en 1 clic des modes (Départ, Nuit, Sécurité Incendie)
- * et le CRUD complet des routines programmables.
  */
 @RestController
 @RequestMapping("/api/routines")
 @RequiredArgsConstructor
+@Tag(name = "Routines & Scénarios", description = "Activation 1-clic (Départ, Nuit...) et gestion des routines")
 public class RoutineController {
 
-    // Injection de l'interface RoutineService (DIP de SOLID)
     private final RoutineService routineService;
 
     /**
      * Déclenche un scénario prédéfini en 1 clic.
-     * Modes supportés : DEPART_ABSENCE, NUIT, SECURITE_INCENDIE.
-     *
-     * @param request Contient le mode de scénario à exécuter.
-     * @param authentication Données de l'utilisateur connecté.
-     * @return Résultat d'exécution avec la liste des actions appliquées.
      */
     @PostMapping("/scenarios/trigger")
-    public ResponseEntity<ScenarioExecutionResult> triggerScenario(
+    @Operation(summary = "Déclencher un scénario prédéfini en 1 clic (DEPART_ABSENCE, NUIT, SECURITE_INCENDIE)")
+    public ResponseEntity<ApiResponse<ScenarioExecutionResult>> triggerScenario(
             @Valid @RequestBody TriggerScenarioRequest request,
             Authentication authentication) {
 
-        String userEmail = authentication != null ? authentication.getName() : "ANONYMOUS";
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
         ScenarioExecutionResult result = routineService.triggerPresetScenario(request.scenario(), userEmail);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(ApiResponse.ok(AppConstants.MSG_SCENARIO_TRIGGERED, result));
     }
 
     /**
      * Raccourci d'activation directe d'un scénario par URL.
-     * Ex: POST /api/routines/scenarios/NUIT/trigger
      */
-    @PostMapping("/scenarios/{scenario}/trigger")
-    public ResponseEntity<ScenarioExecutionResult> triggerScenarioByName(
+    @PostMapping("/scenarios/{scenario}")
+    @Operation(summary = "Déclencher directement un scénario prédéfini via son nom dans l'URL")
+    public ResponseEntity<ApiResponse<ScenarioExecutionResult>> triggerScenarioByPath(
             @PathVariable PresetScenario scenario,
             Authentication authentication) {
 
-        String userEmail = authentication != null ? authentication.getName() : "ANONYMOUS";
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
         ScenarioExecutionResult result = routineService.triggerPresetScenario(scenario, userEmail);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(ApiResponse.ok(AppConstants.MSG_SCENARIO_TRIGGERED, result));
     }
 
     /**
-     * Liste toutes les routines configurées.
+     * Récupère la liste de toutes les routines programmables configurées.
      */
     @GetMapping
-    public ResponseEntity<List<RoutineResponse>> getAllRoutines() {
+    @Operation(summary = "Lister toutes les routines programmées")
+    public ResponseEntity<ApiResponse<List<RoutineResponse>>> getAllRoutines() {
         List<RoutineResponse> routines = routineService.getAllRoutines();
-        return ResponseEntity.ok(routines);
+        return ResponseEntity.ok(ApiResponse.ok(routines));
     }
 
     /**
-     * Récupère une routine par son identifiant.
+     * Récupère le détail d'une routine par son identifiant.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<RoutineResponse> getRoutineById(@PathVariable Long id) {
+    @Operation(summary = "Obtenir les détails d'une routine par ID")
+    public ResponseEntity<ApiResponse<RoutineResponse>> getRoutineById(@PathVariable Long id) {
         RoutineResponse routine = routineService.getRoutineById(id);
-        return ResponseEntity.ok(routine);
+        return ResponseEntity.ok(ApiResponse.ok(routine));
     }
 
     /**
-     * Crée une nouvelle routine programmable.
+     * Crée une nouvelle routine automatisée.
      */
     @PostMapping
-    public ResponseEntity<RoutineResponse> createRoutine(
+    @Operation(summary = "Créer une nouvelle routine")
+    public ResponseEntity<ApiResponse<RoutineResponse>> createRoutine(
             @Valid @RequestBody RoutineRequest request,
             Authentication authentication) {
 
-        String userEmail = authentication != null ? authentication.getName() : "ANONYMOUS";
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
         RoutineResponse created = routineService.createRoutine(request, userEmail);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.created("Routine créée avec succès", created));
     }
 
     /**
-     * Met à jour une routine existante.
+     * Modifie une routine existante.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<RoutineResponse> updateRoutine(
+    @Operation(summary = "Mettre à jour une routine existante")
+    public ResponseEntity<ApiResponse<RoutineResponse>> updateRoutine(
             @PathVariable Long id,
             @Valid @RequestBody RoutineRequest request,
             Authentication authentication) {
 
-        String userEmail = authentication != null ? authentication.getName() : "ANONYMOUS";
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
         RoutineResponse updated = routineService.updateRoutine(id, request, userEmail);
-        return ResponseEntity.ok(updated);
+        return ResponseEntity.ok(ApiResponse.ok("Routine mise à jour avec succès", updated));
     }
 
     /**
-     * Active ou désactive rapidement une routine en 1 clic.
+     * Bascule l'activation active/inactive d'une routine.
      */
     @PatchMapping("/{id}/toggle")
-    public ResponseEntity<RoutineResponse> toggleRoutine(
+    @Operation(summary = "Activer ou désactiver rapidement une routine")
+    public ResponseEntity<ApiResponse<RoutineResponse>> toggleRoutine(
             @PathVariable Long id,
             Authentication authentication) {
 
-        String userEmail = authentication != null ? authentication.getName() : "ANONYMOUS";
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
         RoutineResponse toggled = routineService.toggleRoutine(id, userEmail);
-        return ResponseEntity.ok(toggled);
+        return ResponseEntity.ok(ApiResponse.ok("Statut de la routine modifié avec succès", toggled));
     }
 
     /**
-     * Supprime une routine.
-     */
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteRoutine(
-            @PathVariable Long id,
-            Authentication authentication) {
-
-        String userEmail = authentication != null ? authentication.getName() : "ANONYMOUS";
-        routineService.deleteRoutine(id, userEmail);
-        return ResponseEntity.noContent().build();
-    }
-
-    /**
-     * Exécute manuellement une routine.
+     * Déclenche manuellement l'exécution immédiate d'une routine.
      */
     @PostMapping("/{id}/run")
-    public ResponseEntity<Void> runRoutine(
+    @Operation(summary = "Exécuter immédiatement les actions d'une routine")
+    public ResponseEntity<ApiResponse<Void>> executeRoutine(
             @PathVariable Long id,
             Authentication authentication) {
 
-        String userEmail = authentication != null ? authentication.getName() : "ANONYMOUS";
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
         routineService.executeRoutine(id, userEmail);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(ApiResponse.ok("Routine exécutée avec succès", null));
+    }
+
+    /**
+     * Supprime définitivement une routine.
+     */
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Supprimer une routine")
+    public ResponseEntity<ApiResponse<Void>> deleteRoutine(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
+        routineService.deleteRoutine(id, userEmail);
+        return ResponseEntity.ok(ApiResponse.ok("Routine supprimée avec succès", null));
     }
 }
