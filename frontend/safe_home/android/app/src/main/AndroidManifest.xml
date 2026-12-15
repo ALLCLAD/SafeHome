@@ -6,7 +6,7 @@
     <application
         android:label="safe_home"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/launcher_icon">
         <!-- Canal des notifications push d'alerte (créé par l'application). -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
