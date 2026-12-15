@@ -68,4 +68,24 @@ public interface DeviceService {
      * Republie l'état des actionneurs sur MQTT (synchronisation initiale de la maquette 3D).
      */
     void publishActuatorStates();
+
+    /**
+     * Applique une commande issue d'une automatisation (routine, moteur d'événements),
+     * avec la même logique que sendCommand (fusion de l'état, MQTT, audit).
+     *
+     * @param id Identifiant de l'équipement.
+     * @param command Payload de la commande (JSON partiel ou commande brute).
+     * @param actor Origine de l'action, inscrite dans l'audit.
+     */
+    void applyAutomationCommand(Long id, String command, String actor);
+
+    /**
+     * Force l'état des capteurs d'une zone (détection ou retour au repos), met à jour la base,
+     * renvoie l'ordre à la maquette 3D et applique la logique de front montant.
+     *
+     * @param zone La zone concernée.
+     * @param type Le type de capteur (SMOKE_SENSOR, WATER_LEAK, PIR) ; null = tous les capteurs.
+     * @param triggered true pour une détection, false pour le retour au repos.
+     */
+    void setSensorState(ZoneType zone, DeviceType type, boolean triggered);
 }

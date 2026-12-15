@@ -24,11 +24,15 @@ class AppNavigationBar extends StatelessWidget {
     required this.items,
     required this.currentIndex,
     required this.onSelected,
+    this.badges = const {},
   });
 
   final List<AppNavigationItem> items;
   final int currentIndex;
   final ValueChanged<int> onSelected;
+
+  /// Compteur affiché sur un onglet (index → nombre ; masqué à 0).
+  final Map<int, int> badges;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +58,7 @@ class AppNavigationBar extends StatelessWidget {
                   child: _NavigationTab(
                     item: items[i],
                     selected: i == currentIndex,
+                    badge: badges[i] ?? 0,
                     onTap: () => onSelected(i),
                   ),
                 ),
@@ -69,11 +74,13 @@ class _NavigationTab extends StatelessWidget {
   const _NavigationTab({
     required this.item,
     required this.selected,
+    required this.badge,
     required this.onTap,
   });
 
   final AppNavigationItem item;
   final bool selected;
+  final int badge;
   final VoidCallback onTap;
 
   @override
@@ -84,7 +91,7 @@ class _NavigationTab extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      label: item.label,
+      label: badge > 0 ? '${item.label}, $badge en attente' : item.label,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -100,10 +107,15 @@ class _NavigationTab extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                selected ? item.selectedIcon : item.icon,
-                color: color,
-                size: 24,
+              Badge(
+                isLabelVisible: badge > 0,
+                label: Text(badge > 99 ? '99+' : '$badge'),
+                backgroundColor: AppColors.error,
+                child: Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  color: color,
+                  size: 24,
+                ),
               ),
               const SizedBox(height: 2),
               Text(

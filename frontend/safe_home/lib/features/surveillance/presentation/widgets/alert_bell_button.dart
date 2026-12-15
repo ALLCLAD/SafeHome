@@ -6,16 +6,15 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/safe_home_header.dart';
 import '../providers/security_view_providers.dart';
 
-/// Cloche d'en-tête : pastille rouge si une alerte est active, ouvre le
-/// centre de sécurité.
+/// Cloche d'en-tête : nombre d'alertes actives, ouvre la liste des alertes.
 class AlertBellButton extends ConsumerWidget {
   const AlertBellButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return NotificationBellButton(
-      hasUnread: ref.watch(activeAlertCountProvider) > 0,
-      onPressed: () => context.go(AppRoutes.surveillance),
+      unreadCount: ref.watch(activeAlertCountProvider),
+      onPressed: () => context.go(AppRoutes.alerts),
     );
   }
 }

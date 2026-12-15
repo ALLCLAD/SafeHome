@@ -47,7 +47,12 @@ class GarageDoorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final closed = device.isLocked;
+    final open = device.isOpen;
+    final (status, tone) = open
+        ? ('Ouverte', StatusTone.warning)
+        : device.isLocked
+        ? ('Fermée', StatusTone.info)
+        : ('Déverrouillée', StatusTone.warning);
     return SafeCard(
       padding: const EdgeInsets.all(20),
       child: Row(
@@ -73,11 +78,7 @@ class GarageDoorCard extends StatelessWidget {
                         color: AppColors.onSurfaceVariant,
                       ),
                     ),
-                    StatusBadge(
-                      label: closed ? 'Fermée' : 'Ouverte',
-                      tone: closed ? StatusTone.info : StatusTone.warning,
-                      showDot: false,
-                    ),
+                    StatusBadge(label: status, tone: tone, showDot: false),
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -92,14 +93,14 @@ class GarageDoorCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           FilledButton(
-            onPressed: () => onCommand(DeviceCommand.lock(locked: !closed)),
+            onPressed: () => onCommand(DeviceCommand.garageDoor(open: !open)),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primaryContainer,
               shape: const StadiumBorder(),
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
               textStyle: AppTextStyles.labelLg,
             ),
-            child: Text(closed ? 'Ouvrir' : 'Fermer'),
+            child: Text(open ? 'Fermer' : 'Ouvrir'),
           ),
         ],
       ),

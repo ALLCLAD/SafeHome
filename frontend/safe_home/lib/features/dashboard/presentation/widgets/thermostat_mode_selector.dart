@@ -5,7 +5,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/device.dart';
 import 'thermostat_labels.dart';
 
-/// Sélecteur des 4 modes climatiques (Éco, Confort, Manuel, Arrêt).
+/// Sélecteur des 4 modes climatiques (Auto, Éco, Confort, Manuel).
 class ThermostatModeSelector extends StatelessWidget {
   const ThermostatModeSelector({
     super.key,

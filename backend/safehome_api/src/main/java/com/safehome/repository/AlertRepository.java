@@ -16,4 +16,6 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
     List<Alert> findByZoneOrderByTimestampDesc(ZoneType zone);
     List<Alert> findBySeverityOrderByTimestampDesc(AlertSeverity severity);
     boolean existsByZoneAndIsResolvedFalseAndTimestampAfter(ZoneType zone, LocalDateTime after);
+    boolean existsByZoneAndIsResolvedFalse(ZoneType zone);
+    boolean existsByIsResolvedFalse();
 }

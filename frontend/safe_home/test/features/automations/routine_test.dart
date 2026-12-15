@@ -34,7 +34,7 @@ void main() {
       final options = RoutineActionCatalog.optionsFor(garage);
       expect(options.map((o) => o.verb), ['Fermer', 'Ouvrir']);
       expect(options.first.action.label, 'Fermer porte de Garage');
-      expect(options.last.action.command, {'state': 'UNLOCKED'});
+      expect(options.last.action.command, {'state': 'OPEN', 'open': true});
       expect(options.first.action.deviceId, garage.id);
     });
 
@@ -60,7 +60,7 @@ void main() {
       expect(routine.name, 'Fermeture du soir');
       expect(routine.trigger, isA<TimeTrigger>());
       expect(routine.action.label, draft.action.label);
-      expect(routine.action.command, {'state': 'LOCKED'});
+      expect(routine.action.command, {'state': 'LOCKED', 'open': false});
       expect(routine.isActive, isTrue);
     });
 

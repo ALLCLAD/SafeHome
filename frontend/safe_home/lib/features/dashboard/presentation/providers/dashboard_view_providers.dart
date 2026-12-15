@@ -21,13 +21,13 @@ final visibleActuatorsProvider = Provider<AsyncValue<List<Device>>>((ref) {
 
 /// Indicateurs de l'accueil, `null` tant que les équipements sont inconnus.
 final homeSummaryProvider = Provider<HomeSummary?>((ref) {
-  final devices = ref.watch(devicesNotifierProvider).value;
+  final devices = ref.watch(devicesNotifierProvider).valueOrNull;
   return devices == null ? null : HomeSummary.fromDevices(devices);
 });
 
 /// Équipement par identifiant (écrans de détail).
 final deviceByIdProvider = Provider.family<Device?, int>((ref, id) {
-  final devices = ref.watch(devicesNotifierProvider).value ?? const [];
+  final devices = ref.watch(devicesNotifierProvider).valueOrNull ?? const [];
   for (final device in devices) {
     if (device.id == id) return device;
   }

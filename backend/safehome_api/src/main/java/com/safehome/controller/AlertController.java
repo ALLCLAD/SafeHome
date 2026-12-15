@@ -98,6 +98,17 @@ public class AlertController {
     }
 
     /**
+     * Acquitte toutes les alertes actives en une fois.
+     */
+    @PutMapping("/resolve-all")
+    @Operation(summary = "Marquer toutes les alertes actives comme résolues")
+    public ResponseEntity<ApiResponse<Integer>> resolveAllAlerts(Authentication authentication) {
+        String userEmail = SecurityUtils.extractUserEmail(authentication);
+        int count = alertService.resolveAllAlerts(userEmail);
+        return ResponseEntity.ok(ApiResponse.ok(count + " alerte(s) résolue(s)", count));
+    }
+
+    /**
      * Acquitte / résout une alerte active.
      */
     @PutMapping("/{id}/resolve")

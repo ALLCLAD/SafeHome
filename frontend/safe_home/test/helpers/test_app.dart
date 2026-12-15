@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:safe_home/core/notifications/push_providers.dart';
+import 'package:safe_home/core/realtime/realtime_event.dart';
+import 'package:safe_home/core/realtime/realtime_providers.dart';
+import 'package:safe_home/core/realtime/realtime_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safe_home/app.dart';
 import 'package:safe_home/features/auth/presentation/providers/auth_providers.dart';
@@ -32,7 +37,19 @@ class TestRepositories {
   final FakeAutomationRepository automations;
   final FakeProfileRepository profile;
 
+  /// Évènements temps réel simulés (aucune connexion MQTT en test).
+  final realtime = StreamController<RealtimeEvent>.broadcast();
+
+  final push = FakePushNotificationService();
+
+  /// Simule un message MQTT sur `home/{zone}/{device}/status`.
+  void emitRealtime(RealtimeEventKind kind) =>
+      realtime.add(RealtimeEvent(kind, 'test/home/salon/device/status'));
+
   List<Override> get overrides => [
+    realtimeEventsProvider.overrideWith((ref) => realtime.stream),
+    realtimeStatusProvider.overrideWithValue(RealtimeStatus.connected),
+    pushNotificationServiceProvider.overrideWithValue(push),
     authRepositoryProvider.overrideWithValue(auth),
     deviceRepositoryProvider.overrideWithValue(devices),
     securityRepositoryProvider.overrideWithValue(security),
@@ -56,7 +73,6 @@ Future<void> pumpSafeHomeApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: repositories.overrides,
-      retry: (retryCount, error) => null,
       child: const SafeHomeApp(),
     ),
   );

@@ -68,10 +68,9 @@ class _ThermostatBody extends ConsumerWidget {
     final notifier = ref.read(devicesNotifierProvider.notifier);
     void send(DeviceCommand command) => notifier.sendCommand(device, command);
 
-    final isOff = device.thermostatMode == ThermostatMode.off;
     final target = device.targetTemperature;
-    final canDecrease = !isOff && target > Device.minTemperature;
-    final canIncrease = !isOff && target < Device.maxTemperature;
+    final canDecrease = target > Device.minTemperature;
+    final canIncrease = target < Device.maxTemperature;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
@@ -89,10 +88,8 @@ class _ThermostatBody extends ConsumerWidget {
                 target: target,
                 min: Device.minTemperature,
                 max: Device.maxTemperature,
-                active: !isOff,
-                statusLabel: isOff
-                    ? 'Chauffage arrêté'
-                    : device.isHeating
+                active: true,
+                statusLabel: device.isHeating
                     ? 'Chauffage actif'
                     : 'Température atteinte',
               ),
@@ -141,10 +138,7 @@ class _TitleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isOff = device.thermostatMode == ThermostatMode.off;
-    final (label, tone) = isOff
-        ? ('Arrêté', StatusTone.info)
-        : device.isHeating
+    final (label, tone) = device.isHeating
         ? ('En chauffe', StatusTone.success)
         : ('Stable', StatusTone.info);
 

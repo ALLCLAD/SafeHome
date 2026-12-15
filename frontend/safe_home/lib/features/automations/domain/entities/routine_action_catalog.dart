@@ -34,8 +34,8 @@ abstract final class RoutineActionCatalog {
         option('Éteindre', DeviceCommand.power(on: false)),
       ],
       DeviceType.lock when device.isGarageDoor => [
-        option('Fermer', DeviceCommand.lock(locked: true)),
-        option('Ouvrir', DeviceCommand.lock(locked: false)),
+        option('Fermer', DeviceCommand.garageDoor(open: false)),
+        option('Ouvrir', DeviceCommand.garageDoor(open: true)),
       ],
       DeviceType.lock => [
         option('Verrouiller', DeviceCommand.lock(locked: true)),
@@ -57,9 +57,9 @@ abstract final class RoutineActionCatalog {
           label: '${device.name} en mode Confort (21°C)',
         ),
         option(
-          'Arrêter',
-          DeviceCommand.thermostatMode(ThermostatMode.off),
-          label: 'Arrêter ${_lowerFirst(device.name)}',
+          'Mode Auto',
+          DeviceCommand.thermostatMode(ThermostatMode.auto),
+          label: '${device.name} en mode Auto',
         ),
       ],
       _ => const [],

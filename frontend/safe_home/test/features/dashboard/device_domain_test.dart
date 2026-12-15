@@ -37,14 +37,39 @@ void main() {
       );
     });
 
-    test('mode préréglé impose sa consigne, Arrêt la conserve', () {
+    test('Éco / Confort : consigne préréglée en mode manuel (contrat '
+        'maquette), Auto : mode seul', () {
       expect(DeviceCommand.thermostatMode(ThermostatMode.eco).changes, {
-        'mode': 'ECO',
+        'mode': 'MANUAL',
         'target_temp': 19.0,
       });
-      expect(DeviceCommand.thermostatMode(ThermostatMode.off).changes, {
-        'mode': 'OFF',
+      expect(DeviceCommand.thermostatMode(ThermostatMode.auto).changes, {
+        'mode': 'AUTO',
       });
+    });
+
+    test('mode affiché déduit du mode et de la consigne', () {
+      expect(ThermostatMode.fromState('AUTO', 19), ThermostatMode.auto);
+      expect(ThermostatMode.fromState('MANUAL', 19), ThermostatMode.eco);
+      expect(ThermostatMode.fromState('MANUAL', 21), ThermostatMode.comfort);
+      expect(ThermostatMode.fromState('MANUAL', 22.5), ThermostatMode.manual);
+      expect(ThermostatMode.fromState('ECO', 23), ThermostatMode.eco);
+    });
+
+    test('porte de garage : ouverture réelle (contrat maquette)', () {
+      final garage = byId(5);
+      expect(garage.isOpen, isFalse);
+      expect(DeviceCommand.garageDoor(open: true).applyTo(garage), {
+        'state': 'OPEN',
+        'open': true,
+      });
+      // État renvoyé par la maquette après ouverture.
+      final opened = garage.copyWith(
+        state: const {'state': 'UNLOCKED', 'open': true},
+      );
+      expect(opened.isOpen, isTrue);
+      expect(opened.isLocked, isFalse);
+      expect(opened.isActive, isTrue);
     });
   });
 

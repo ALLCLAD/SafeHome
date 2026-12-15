@@ -22,6 +22,14 @@ class DeviceCommand {
   factory DeviceCommand.lock({required bool locked}) =>
       DeviceCommand({'state': locked ? 'LOCKED' : 'UNLOCKED'});
 
+  /// Porte de garage : l'ouverture la déverrouille, la fermeture la verrouille
+  /// (contrat de la maquette 3D : `OPEN` / `LOCKED`).
+  factory DeviceCommand.garageDoor({required bool open}) => DeviceCommand(
+    open
+        ? const {'state': 'OPEN', 'open': true}
+        : const {'state': 'LOCKED', 'open': false},
+  );
+
   /// [position] : pourcentage d'ouverture (0 = fermé).
   factory DeviceCommand.shutter(int position) =>
       DeviceCommand({'position': position.clamp(0, 100)});

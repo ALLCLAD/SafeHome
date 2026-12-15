@@ -60,7 +60,8 @@ class AuditLogScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    if (entries.value case final list? when list.isNotEmpty)
+                    if (entries.valueOrNull case final list?
+                        when list.isNotEmpty)
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
                         sliver: SliverList.separated(

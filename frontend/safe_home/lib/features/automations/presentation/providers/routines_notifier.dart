@@ -38,7 +38,7 @@ class RoutinesNotifier extends AsyncNotifier<List<Routine>> {
   Future<String?> create(RoutineDraft draft) async {
     try {
       final created = await ref.read(createRoutineUseCaseProvider)(draft);
-      state = AsyncData([...?state.value, created]);
+      state = AsyncData([...?state.valueOrNull, created]);
       ref
           .read(appMessengerProvider.notifier)
           .info('Routine « ${created.name} » créée.');
@@ -51,7 +51,7 @@ class RoutinesNotifier extends AsyncNotifier<List<Routine>> {
   }
 
   Future<void> delete(Routine routine) async {
-    final previous = state.value;
+    final previous = state.valueOrNull;
     if (previous == null) return;
     state = AsyncData([
       for (final current in previous)
@@ -69,7 +69,7 @@ class RoutinesNotifier extends AsyncNotifier<List<Routine>> {
   }
 
   void _replace(Routine routine) {
-    final routines = state.value;
+    final routines = state.valueOrNull;
     if (routines == null) return;
     state = AsyncData([
       for (final current in routines)

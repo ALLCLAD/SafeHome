@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:safe_home/core/notifications/push_notification_service.dart';
 import 'package:safe_home/core/error/failures.dart';
 import 'package:safe_home/features/automations/domain/entities/preset_scenario.dart';
 import 'package:safe_home/features/automations/domain/entities/routine.dart';
@@ -120,6 +122,26 @@ class FakeSecurityRepository implements SecurityRepository {
     return resolved;
   }
 
+  int resolveAllCalls = 0;
+
+  @override
+  Future<int> resolveAllAlerts() async {
+    resolveAllCalls++;
+    final active = alerts.where((a) => a.isActive).length;
+    alerts = [
+      for (final a in alerts)
+        Alert(
+          id: a.id,
+          zone: a.zone,
+          severity: a.severity,
+          message: a.message,
+          timestamp: a.timestamp,
+          isResolved: true,
+        ),
+    ];
+    return active;
+  }
+
   @override
   Future<Alert> triggerEmergencyLockdown() async {
     emergencyCalls++;
@@ -210,4 +232,18 @@ class FakeProfileRepository implements ProfileRepository {
       timestamp: DateTime(2026, 12, 15, 9),
     ),
   ];
+}
+
+/// Notifications push factices : ni Firebase ni réseau en test.
+class FakePushNotificationService extends PushNotificationService {
+  FakePushNotificationService() : super(dio: Dio());
+
+  int startCalls = 0;
+  int unregisterCalls = 0;
+
+  @override
+  Future<void> start() async => startCalls++;
+
+  @override
+  Future<void> unregister() async => unregisterCalls++;
 }

@@ -27,21 +27,35 @@ enum DeviceType {
   }
 }
 
-/// Modes du thermostat ; les modes préréglés imposent une consigne.
+/// Modes du thermostat.
+///
+/// La maquette 3D et le backend ne connaissent que `AUTO` et `MANUAL` :
+/// Éco et Confort sont des consignes préréglées en mode manuel.
 enum ThermostatMode {
-  eco('ECO', presetTemperature: 19),
-  comfort('COMFORT', presetTemperature: 21),
-  manual('MANUAL'),
-  off('OFF');
+  auto('AUTO'),
+  eco('MANUAL', presetTemperature: 19),
+  comfort('MANUAL', presetTemperature: 21),
+  manual('MANUAL');
 
   const ThermostatMode(this.apiValue, {this.presetTemperature});
 
+  /// Valeur du champ `mode` envoyée au backend.
   final String apiValue;
   final double? presetTemperature;
 
-  static ThermostatMode fromApi(Object? value) {
-    for (final mode in values) {
-      if (mode.apiValue == value) return mode;
+  /// Mode affiché à partir de l'état (`mode` + consigne).
+  static ThermostatMode fromState(Object? mode, double target) {
+    switch (mode) {
+      case 'AUTO':
+        return ThermostatMode.auto;
+      // Anciennes valeurs encore présentes en base
+      case 'ECO':
+        return ThermostatMode.eco;
+      case 'COMFORT':
+        return ThermostatMode.comfort;
+    }
+    for (final preset in [ThermostatMode.eco, ThermostatMode.comfort]) {
+      if (preset.presetTemperature == target) return preset;
     }
     return ThermostatMode.manual;
   }
@@ -60,7 +74,8 @@ class Device {
     this.lastUpdated,
   });
 
-  static const double minTemperature = 7;
+  // Plage acceptée par la maquette 3D.
+  static const double minTemperature = 12;
   static const double maxTemperature = 30;
 
   final int id;
@@ -75,8 +90,11 @@ class Device {
   bool get isOn => state['state'] == 'ON';
   int get brightness => _int('brightness', fallback: 100).clamp(0, 100);
 
-  // Serrure / porte de garage
-  bool get isLocked => state['state'] != 'UNLOCKED';
+  // Serrure / porte de garage : `state` = verrou, `open` = porte ouverte
+  // (ex. `{"state": "UNLOCKED", "open": true}` renvoyé par la maquette 3D).
+  bool get isOpen => state['open'] == true || state['state'] == 'OPEN';
+  bool get isLocked =>
+      !isOpen && state['state'] != 'UNLOCKED' && state['state'] != 'OPEN';
   bool get isGarageDoor => type == DeviceType.lock && zone == Zone.garage;
 
   // Volet : position = pourcentage d'ouverture (0 = fermé, 100 = ouvert)
@@ -87,12 +105,11 @@ class Device {
   double? get currentTemperature => _double('current_temp');
   double get targetTemperature =>
       _double('target_temp') ?? ThermostatMode.comfort.presetTemperature!;
-  ThermostatMode get thermostatMode => ThermostatMode.fromApi(state['mode']);
+  ThermostatMode get thermostatMode =>
+      ThermostatMode.fromState(state['mode'], targetTemperature);
   bool get isHeating {
     final current = currentTemperature;
-    return thermostatMode != ThermostatMode.off &&
-        current != null &&
-        targetTemperature > current;
+    return current != null && targetTemperature > current;
   }
 
   // Capteurs
@@ -105,9 +122,9 @@ class Device {
   /// déverrouillée, volet ouvert, chauffage en marche).
   bool get isActive => switch (type) {
     DeviceType.light => isOn,
-    DeviceType.lock => !isLocked,
+    DeviceType.lock => isOpen || !isLocked,
     DeviceType.shutter => shutterPosition > 0,
-    DeviceType.thermostat => thermostatMode != ThermostatMode.off,
+    DeviceType.thermostat => isHeating,
     _ => isTriggered,
   };
 

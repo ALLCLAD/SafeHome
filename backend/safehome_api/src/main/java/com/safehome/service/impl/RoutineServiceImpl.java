@@ -3,6 +3,7 @@ package com.safehome.service.impl;
 import com.safehome.dto.request.routine.RoutineRequest;
 import com.safehome.dto.response.routine.RoutineResponse;
 import com.safehome.dto.response.routine.ScenarioExecutionResult;
+import com.safehome.event.RoutineRunRequestedEvent;
 import com.safehome.exception.ResourceNotFoundException;
 import com.safehome.model.Device;
 import com.safehome.model.Routine;
@@ -17,6 +18,7 @@ import com.safehome.service.RoutineService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +48,9 @@ public class RoutineServiceImpl implements RoutineService {
 
     // Service d'audit traçant les automatisations
     private final AuditService auditService;
+
+    // Délégation de l'exécution manuelle au moteur de routines
+    private final ApplicationEventPublisher eventPublisher;
 
     // Préfixe des topics MQTT (identique à celui de la maquette 3D)
     @Value("${mqtt.topic.prefix:safehome_charo_x789}")
@@ -267,19 +272,16 @@ public class RoutineServiceImpl implements RoutineService {
     public void executeRoutine(Long id, String userEmail) {
         Routine routine = routineRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Routine introuvable : " + id));
-
-        // Publication de l'action de la routine sur MQTT
-        mqttGatewayService.publish(topicPrefix + "/home/routines/" + routine.getId() + "/run", routine.getActionPayload());
-
-        auditService.log(userEmail, "EXECUTION_ROUTINE", routine.getName());
-        log.info("Routine exécutée : '{}' ({})", routine.getName(), routine.getActionPayload());
+        // Exécution réelle (commande de l'équipement) déléguée au moteur de routines
+        eventPublisher.publishEvent(new RoutineRunRequestedEvent(routine.getId(), userEmail));
     }
+
 
     /**
      * Tâche planifiée périodique Spring Boot (@Scheduled) :
      * Exécute par exemple la routine récurrente du soir (ex: fermeture automatique garage à 22h00).
      */
-    @Scheduled(cron = "0 0 22 * * ?")
+    @Scheduled(cron = "0 0 22 * * ?", zone = "${app.timezone:UTC}")
     public void scheduledNightSecurityCheck() {
         log.info("Exécution planifiée @Scheduled de 22h00 : Sécurité nocturne automatique...");
         triggerPresetScenario(PresetScenario.NUIT, "SYSTEM_SCHEDULED");

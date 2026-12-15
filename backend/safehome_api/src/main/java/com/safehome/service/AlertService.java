@@ -71,4 +71,12 @@ public interface AlertService {
      * @return L'alerte mise à jour.
      */
     AlertResponse resolveAlert(Long id, String userEmail);
+
+    /**
+     * Résout toutes les alertes actives et remet les capteurs au repos.
+     *
+     * @param userEmail Email de l'utilisateur qui acquitte.
+     * @return Le nombre d'alertes résolues.
+     */
+    int resolveAllAlerts(String userEmail);
 }

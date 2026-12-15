@@ -121,6 +121,12 @@
 		</dependency>
 
 		<!-- 4. SpringDoc OpenAPI & Swagger UI : Documentation interactive et tests d'API en direct -->
+		<!-- Notifications push (Firebase Cloud Messaging) -->
+		<dependency>
+			<groupId>com.google.firebase</groupId>
+			<artifactId>firebase-admin</artifactId>
+			<version>9.9.0</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>

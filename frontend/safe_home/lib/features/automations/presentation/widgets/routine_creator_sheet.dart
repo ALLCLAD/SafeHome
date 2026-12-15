@@ -106,7 +106,7 @@ class _RoutineCreatorSheetState extends ConsumerState<RoutineCreatorSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final devices = ref.watch(devicesNotifierProvider).value;
+    final devices = ref.watch(devicesNotifierProvider).valueOrNull;
     final actuators = [
       for (final d in devices ?? const <Device>[])
         if (d.type.isActuator) d,

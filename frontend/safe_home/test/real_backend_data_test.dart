@@ -67,13 +67,13 @@ void main() {
         )
         .first;
     await tester.scrollUntilVisible(
-      find.text('Mode Manuel'),
+      find.text('Mode Confort'),
       200,
       scrollable: scrollable,
     );
-    await tester.ensureVisible(find.text('Mode Manuel'));
+    await tester.ensureVisible(find.text('Mode Confort'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mode Manuel'));
+    await tester.tap(find.text('Mode Confort'));
     await tester.pumpAndSettle();
     expect(find.text('CONSIGNE'), findsOneWidget);
 

@@ -2,6 +2,8 @@ package com.safehome.service.impl;
 
 import com.safehome.dto.request.device.DeviceCommandRequest;
 import com.safehome.dto.response.device.DeviceResponse;
+import com.safehome.event.AlertCreatedEvent;
+import com.safehome.event.SensorTriggeredEvent;
 import com.safehome.exception.ResourceNotFoundException;
 import com.safehome.model.Alert;
 import com.safehome.model.Device;
@@ -15,16 +17,22 @@ import com.safehome.service.AuditService;
 import com.safehome.service.DeviceService;
 import com.safehome.service.MqttGatewayService;
 import com.safehome.service.RoutineService;
+import com.safehome.utils.DeviceStateJson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
@@ -52,9 +60,28 @@ public class DeviceServiceImpl implements DeviceService {
     // Service des scénarios, pour la règle automatique "Si fumée -> Sécurité Incendie"
     private final RoutineService routineService;
 
+    // Publication des événements internes (routines EVENT, notifications push)
+    private final ApplicationEventPublisher eventPublisher;
+
     // Actionneurs dont l'état est republié vers la maquette lors d'une demande de synchronisation
     private static final Set<DeviceType> ACTUATORS =
             EnumSet.of(DeviceType.LIGHT, DeviceType.LOCK, DeviceType.SHUTTER, DeviceType.THERMOSTAT);
+
+    // Capteurs pouvant lever une alerte
+    private static final Set<DeviceType> SENSORS =
+            EnumSet.of(DeviceType.SMOKE_SENSOR, DeviceType.WATER_LEAK, DeviceType.PIR);
+
+    /*
+     * Plusieurs maquettes 3D peuvent être ouvertes : chacune renvoie son /status, parfois
+     * jusqu'à 2 s après l'ordre. Pendant ce délai de grâce, un statut qui ne correspond pas
+     * à la dernière commande est l'écho d'un ordre précédent : il est ignoré.
+     */
+    private static final Duration COMMAND_GRACE = Duration.ofSeconds(5);
+
+    private final Map<Long, PendingCommand> pendingCommands = new ConcurrentHashMap<>();
+
+    private record PendingCommand(String payload, Instant sentAt) {
+    }
 
     // Fenêtre anti-doublon : une alerte déjà créée (ex: /api/alerts/simulate) n'est pas recréée
     private static final long ALERT_DEDUP_SECONDS = 30;
@@ -140,19 +167,45 @@ public class DeviceServiceImpl implements DeviceService {
         Device device = deviceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Équipement introuvable avec l'id : " + id));
 
-        // Mise à jour de l'état en base de données avec le payload de la commande
-        device.setStateValue(request.command());
+        return applyCommand(device, request.command(), userEmail, "COMMAND_" + device.getType().name());
+    }
+
+    @Override
+    @Transactional
+    public void applyAutomationCommand(Long id, String command, String actor) {
+        Device device = deviceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Équipement introuvable avec l'id : " + id));
+        applyCommand(device, command, actor, "ROUTINE_" + device.getType().name());
+    }
+
+    /**
+     * Logique commune des commandes : fusion dans l'état courant (une commande partielle
+     * ne doit pas effacer la luminosité ou la température mesurée), MQTT, audit.
+     */
+    private DeviceResponse applyCommand(Device device, String command, String actor, String auditAction) {
+        device.setStateValue(DeviceStateJson.merge(device.getStateValue(), command));
         Device updatedDevice = deviceRepository.save(device);
 
-        // Publication de la commande sur le topic MQTT approprié
-        mqttGatewayService.publishCommand(device.getZone(), device.getType(), request.command());
+        pendingCommands.put(device.getId(), new PendingCommand(command, Instant.now()));
+        mqttGatewayService.publishCommand(device.getZone(), device.getType(), command);
 
-        // Enregistrement de l'action dans le journal d'audit (Écran 4)
-        String actionName = "COMMAND_" + device.getType().name();
-        auditService.log(userEmail, actionName, device.getName() + " (" + device.getZone().name() + ")");
-
-        // Retour du DTO record à jour
+        auditService.log(actor, auditAction, device.getName() + " (" + device.getZone().name() + ")");
         return DeviceResponse.fromEntity(updatedDevice);
+    }
+
+    /**
+     * Vrai si ce statut est l'écho tardif d'une commande antérieure à la dernière.
+     */
+    private boolean isStaleEcho(Device device, String statusPayload) {
+        PendingCommand pending = pendingCommands.get(device.getId());
+        if (pending == null) {
+            return false;
+        }
+        if (Duration.between(pending.sentAt(), Instant.now()).compareTo(COMMAND_GRACE) > 0) {
+            pendingCommands.remove(device.getId(), pending);
+            return false;
+        }
+        return !DeviceStateJson.statusMatchesCommand(device.getType(), pending.payload(), statusPayload);
     }
 
     /**
@@ -170,6 +223,12 @@ public class DeviceServiceImpl implements DeviceService {
 
         // Mise à jour de chacun des appareils trouvés
         for (Device device : devices) {
+            if (ACTUATORS.contains(type) && isStaleEcho(device, statePayload)) {
+                log.info("Statut MQTT ignoré pour '{}' (écho d'une commande antérieure) : {}",
+                        device.getName(), statePayload);
+                continue;
+            }
+
             // Front montant d'un capteur (repos -> détection) : on mémorise l'état précédent
             boolean wasTriggered = isTriggered(type, device.getStateValue());
 
@@ -186,6 +245,40 @@ public class DeviceServiceImpl implements DeviceService {
                 raiseSensorAlert(device);
             }
         }
+    }
+
+    @Override
+    @Transactional
+    public void setSensorState(ZoneType zone, DeviceType type, boolean triggered) {
+        List<Device> sensors = (type == null
+                ? deviceRepository.findByZone(zone)
+                : deviceRepository.findByZoneAndType(zone, type)).stream()
+                .filter(d -> SENSORS.contains(d.getType()))
+                .toList();
+
+        for (Device sensor : sensors) {
+            if (isTriggered(sensor.getType(), sensor.getStateValue()) == triggered) {
+                continue;
+            }
+            String patch = sensorPatch(sensor.getType(), triggered);
+            sensor.setStateValue(DeviceStateJson.merge(sensor.getStateValue(), patch));
+            deviceRepository.save(sensor);
+            // La maquette 3D applique l'ordre et renverra le même état : pas de nouveau front montant
+            mqttGatewayService.publishCommand(zone, sensor.getType(), patch);
+            log.info("Capteur '{}' ({}) : {}", sensor.getName(), zone, triggered ? "détection" : "retour au repos");
+
+            if (triggered) {
+                raiseSensorAlert(sensor);
+            }
+        }
+    }
+
+    private static String sensorPatch(DeviceType type, boolean triggered) {
+        return switch (type) {
+            case SMOKE_SENSOR -> triggered ? "{\"alert\":true,\"ppm\":560}" : "{\"alert\":false,\"ppm\":25}";
+            case WATER_LEAK -> "{\"leak_detected\":" + triggered + "}";
+            default -> "{\"motion\":" + triggered + "}";
+        };
     }
 
     /**
@@ -226,6 +319,10 @@ public class DeviceServiceImpl implements DeviceService {
      */
     private void raiseSensorAlert(Device device) {
         ZoneType zone = device.getZone();
+        // Routines « Si capteur alors... », même si l'alerte est dédoublonnée
+        eventPublisher.publishEvent(
+                new SensorTriggeredEvent(device.getId(), device.getName(), device.getType(), zone));
+
         boolean recentAlert = alertRepository.existsByZoneAndIsResolvedFalseAndTimestampAfter(
                 zone, LocalDateTime.now().minusSeconds(ALERT_DEDUP_SECONDS));
 
@@ -236,12 +333,13 @@ public class DeviceServiceImpl implements DeviceService {
                 case WATER_LEAK -> "Fuite d'eau détectée : " + device.getName();
                 default -> "Mouvement détecté : " + device.getName();
             };
-            alertRepository.save(Alert.builder()
+            Alert saved = alertRepository.save(Alert.builder()
                     .zone(zone)
                     .severity(severity)
                     .message(message)
                     .isResolved(false)
                     .build());
+            eventPublisher.publishEvent(new AlertCreatedEvent(saved.getId(), zone, severity, message));
             auditService.log("CAPTEUR_MQTT", "ALERTE_CAPTEUR", message);
             log.warn("Alerte capteur créée [{}] {} : {}", severity, zone, message);
         }

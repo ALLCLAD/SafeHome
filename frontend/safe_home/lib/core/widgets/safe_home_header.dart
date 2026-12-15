@@ -48,26 +48,32 @@ class SafeHomeHeader extends StatelessWidget {
   }
 }
 
-/// Icône cloche avec pastille rouge quand [hasUnread] est vrai.
+/// Icône cloche avec le nombre d'alertes non traitées ([unreadCount]).
 class NotificationBellButton extends StatelessWidget {
   const NotificationBellButton({
     super.key,
     required this.onPressed,
-    this.hasUnread = false,
+    this.unreadCount = 0,
   });
 
   final VoidCallback onPressed;
-  final bool hasUnread;
+
+  /// Nombre affiché dans la pastille (masquée à 0, « 99+ » au-delà de 99).
+  final int unreadCount;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: onPressed,
-      tooltip: hasUnread ? 'Alertes actives' : 'Alertes',
+      tooltip: switch (unreadCount) {
+        0 => 'Alertes',
+        1 => '1 alerte active',
+        _ => '$unreadCount alertes actives',
+      },
       icon: Badge(
-        isLabelVisible: hasUnread,
+        isLabelVisible: unreadCount > 0,
+        label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
         backgroundColor: AppColors.error,
-        smallSize: 9,
         child: const Icon(
           Icons.notifications_none_rounded,
           color: AppColors.onBackground,

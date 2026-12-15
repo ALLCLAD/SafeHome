@@ -2,6 +2,7 @@ package com.safehome.service.impl;
 
 import com.safehome.dto.request.alert.SimulateIncidentRequest;
 import com.safehome.dto.response.alert.AlertResponse;
+import com.safehome.event.AlertCreatedEvent;
 import com.safehome.exception.ResourceNotFoundException;
 import com.safehome.model.Alert;
 import com.safehome.model.Device;
@@ -12,10 +13,12 @@ import com.safehome.repository.AlertRepository;
 import com.safehome.repository.DeviceRepository;
 import com.safehome.service.AlertService;
 import com.safehome.service.AuditService;
+import com.safehome.service.DeviceService;
 import com.safehome.service.MqttGatewayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +46,12 @@ public class AlertServiceImpl implements AlertService {
 
     // Service d'audit pour enregistrer chaque action de sécurité
     private final AuditService auditService;
+
+    // Pilotage des capteurs (déclenchement simulé, retour au repos après résolution)
+    private final DeviceService deviceService;
+
+    // Événements internes (notifications push)
+    private final ApplicationEventPublisher eventPublisher;
 
     // Préfixe des topics MQTT (identique à celui de la maquette 3D)
     @Value("${mqtt.topic.prefix:safehome_charo_x789}")
@@ -136,6 +145,8 @@ public class AlertServiceImpl implements AlertService {
                 .isResolved(false)
                 .build();
         Alert savedAlert = alertRepository.save(alert);
+        eventPublisher.publishEvent(new AlertCreatedEvent(
+                savedAlert.getId(), savedAlert.getZone(), savedAlert.getSeverity(), savedAlert.getMessage()));
 
         // Détection du capteur impliqué pour publier l'événement sur le bon topic de simulation MQTT
         DeviceType targetSensor = resolveSensorFromMessage(request.message());
@@ -143,6 +154,9 @@ public class AlertServiceImpl implements AlertService {
             String topicPayload = String.format("{\"alert\": true, \"message\": \"%s\", \"severity\": \"%s\"}",
                     request.message(), severity.name());
             mqttGatewayService.publishCommand(request.zone(), targetSensor, topicPayload);
+            // Le capteur passe réellement en détection : visible dans l'app et déclenche les routines,
+            // même sans maquette 3D connectée (l'alerte ci-dessus évite un doublon)
+            deviceService.setSensorState(request.zone(), targetSensor, true);
         }
 
         // Journalisation de la simulation dans l'AuditLog
@@ -185,6 +199,8 @@ public class AlertServiceImpl implements AlertService {
                 .isResolved(false)
                 .build();
         Alert savedAlert = alertRepository.save(emergencyAlert);
+        eventPublisher.publishEvent(new AlertCreatedEvent(
+                savedAlert.getId(), savedAlert.getZone(), savedAlert.getSeverity(), savedAlert.getMessage()));
 
         // 4. Inscription dans le journal d'audit
         auditService.log(userEmail, "BOUTON_URGENCE_DECLENCHE", "SYSTEME_COMPLET");
@@ -217,9 +233,44 @@ public class AlertServiceImpl implements AlertService {
         auditService.log(userEmail, "ALERTE_RESOLUE", "Alerte #" + id + " (" + alert.getMessage() + ")");
 
         log.info("Alerte #{} résolue par {}", id, userEmail);
+        clearSecuredZones(List.of(alert.getZone()));
 
         // Retour du DTO record
         return AlertResponse.fromEntity(updatedAlert);
+    }
+
+    @Override
+    @Transactional
+    public int resolveAllAlerts(String userEmail) {
+        List<Alert> active = alertRepository.findByIsResolvedFalseOrderByTimestampDesc();
+        for (Alert alert : active) {
+            alert.setIsResolved(true);
+        }
+        alertRepository.saveAll(active);
+
+        if (!active.isEmpty()) {
+            auditService.log(userEmail, "ALERTES_RESOLUES", active.size() + " alerte(s) acquittée(s)");
+            log.info("{} alerte(s) résolue(s) par {}", active.size(), userEmail);
+        }
+        clearSecuredZones(active.stream().map(Alert::getZone).distinct().toList());
+        return active.size();
+    }
+
+    /**
+     * Une fois les alertes d'une zone toutes résolues, ses capteurs reviennent au repos
+     * (sinon ils ne pourraient plus lever de nouvelle alerte) ; sans aucune alerte active,
+     * la sirène de la maquette est coupée.
+     */
+    private void clearSecuredZones(List<ZoneType> zones) {
+        for (ZoneType zone : zones) {
+            if (zone != null && !alertRepository.existsByZoneAndIsResolvedFalse(zone)) {
+                deviceService.setSensorState(zone, null, false);
+            }
+        }
+        if (!alertRepository.existsByIsResolvedFalse()) {
+            mqttGatewayService.publish(topicPrefix + "/home/security/alarm",
+                    "{\"alarm\": \"OFF\", \"mode\": \"RESOLVED\"}");
+        }
     }
 
     /**

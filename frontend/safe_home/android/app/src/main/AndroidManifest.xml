@@ -1,10 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Nécessaire en release pour joindre l'API SafeHome. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+ : autorisation d'afficher les notifications d'alerte. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="safe_home"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Canal des notifications push d'alerte (créé par l'application). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="safehome_alerts" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -77,7 +77,7 @@ class _AutomationsScreenState extends ConsumerState<AutomationsScreen> {
     final running = ref.watch(scenarioRunnerProvider);
     final routinesNotifier = ref.read(routinesNotifierProvider.notifier);
     final activeCount =
-        routines.value?.where((routine) => routine.isActive).length ?? 0;
+        routines.valueOrNull?.where((routine) => routine.isActive).length ?? 0;
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -172,7 +172,7 @@ class _AutomationsScreenState extends ConsumerState<AutomationsScreen> {
                                     onDelete: routinesNotifier.delete,
                                   ),
                           ),
-                          if (routines.value case final list?
+                          if (routines.valueOrNull case final list?
                               when list.isNotEmpty) ...[
                             const SizedBox(height: 8),
                             AutomationStatusCard(

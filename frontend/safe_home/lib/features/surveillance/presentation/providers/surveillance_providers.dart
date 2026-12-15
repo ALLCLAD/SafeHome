@@ -6,6 +6,7 @@ import '../../data/repositories_impl/security_repository_impl.dart';
 import '../../domain/repositories/security_repository.dart';
 import '../../domain/usecases/get_alerts_usecase.dart';
 import '../../domain/usecases/resolve_alert_usecase.dart';
+import '../../domain/usecases/resolve_all_alerts_usecase.dart';
 import '../../domain/usecases/simulate_incident_usecase.dart';
 import '../../domain/usecases/trigger_emergency_lockdown_usecase.dart';
 
@@ -25,6 +26,10 @@ final getAlertsUseCaseProvider = Provider<GetAlertsUseCase>(
 
 final resolveAlertUseCaseProvider = Provider<ResolveAlertUseCase>(
   (ref) => ResolveAlertUseCase(ref.watch(securityRepositoryProvider)),
+);
+
+final resolveAllAlertsUseCaseProvider = Provider<ResolveAllAlertsUseCase>(
+  (ref) => ResolveAllAlertsUseCase(ref.watch(securityRepositoryProvider)),
 );
 
 final triggerEmergencyLockdownUseCaseProvider =

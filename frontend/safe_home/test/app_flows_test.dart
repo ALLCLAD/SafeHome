@@ -73,8 +73,8 @@ void main() {
     final repositories = signedIn();
     await pumpSafeHomeApp(tester, repositories);
 
-    await scrollTo(tester, find.text('Mode Manuel'));
-    await tester.tap(find.text('Mode Manuel'));
+    await scrollTo(tester, find.text('Mode Confort'));
+    await tester.tap(find.text('Mode Confort'));
     await tester.pumpAndSettle();
 
     expect(find.text('CONSIGNE'), findsOneWidget);
@@ -89,7 +89,8 @@ void main() {
     await scrollTo(tester, find.text('Éco'));
     await tester.tap(find.text('Éco'));
     await tester.pumpAndSettle();
-    expect(repositories.devices.commands.last.state['mode'], 'ECO');
+    expect(repositories.devices.commands.last.state['mode'], 'MANUAL');
+    expect(repositories.devices.commands.last.state['target_temp'], 19.0);
   });
 
   testWidgets('sécurité : simulation d\'incident puis résolution', (
@@ -189,7 +190,7 @@ void main() {
     final created = repositories.automations.routines.single;
     expect(created.name, 'Fermeture du soir');
     expect(created.trigger, isA<TimeTrigger>());
-    expect(created.action.command, {'state': 'LOCKED'});
+    expect(created.action.command, {'state': 'LOCKED', 'open': false});
     expect(find.text('Fermeture du soir'), findsOneWidget);
     expect(find.text('Règles actives (1)'), findsOneWidget);
   });
@@ -247,8 +248,8 @@ void main() {
       const Offset(0, 3000),
     );
     await tester.pumpAndSettle();
-    await scrollTo(tester, find.text('Mode Manuel'));
-    await tester.tap(find.text('Mode Manuel'));
+    await scrollTo(tester, find.text('Mode Confort'));
+    await tester.tap(find.text('Mode Confort'));
     await tester.pumpAndSettle();
     await scrollToEnd();
     expect(tester.takeException(), isNull);

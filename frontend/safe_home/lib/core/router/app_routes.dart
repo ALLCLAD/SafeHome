@@ -13,6 +13,8 @@ abstract final class AppRoutes {
   static const String thermostatSegment = 'thermostat/:id';
   static const String auditSegment = 'audit';
   static const String auditLog = '$profile/$auditSegment';
+  static const String alertsSegment = 'alertes';
+  static const String alerts = '$surveillance/$alertsSegment';
 
   /// Paramètre de requête ouvrant le créateur de routine sur un équipement.
   static const String newRoutineParam = 'nouvelle-routine';

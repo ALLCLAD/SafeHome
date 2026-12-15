@@ -6,26 +6,38 @@ import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/icon_tile.dart';
 import '../../../../core/widgets/safe_card.dart';
 import '../../domain/entities/alert.dart';
+import 'alert_visuals.dart';
 
 /// Ligne du journal d'activité : heure, message, pièce et action
-/// « Résoudre » pour une alerte encore active.
+/// « Résoudre » pour une alerte encore active. [onTap] ouvre le détail.
 class ActivityLogTile extends StatelessWidget {
-  const ActivityLogTile({super.key, required this.alert, this.onResolve});
+  const ActivityLogTile({
+    super.key,
+    required this.alert,
+    this.onResolve,
+    this.onTap,
+  });
 
   final Alert alert;
   final VoidCallback? onResolve;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, background) = _visuals();
     return SafeCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(18),
       borderColor: alert.isActive && alert.severity == AlertSeverity.critical
           ? AppColors.danger.withValues(alpha: 0.35)
           : null,
       child: Row(
         children: [
-          IconTile(icon: icon, color: color, background: background, size: 48),
+          IconTile(
+            icon: alert.icon,
+            color: alert.iconColor,
+            background: alert.iconBackground,
+            size: 48,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -46,7 +58,7 @@ class ActivityLogTile extends StatelessWidget {
                             width: 7,
                             height: 7,
                             decoration: BoxDecoration(
-                              color: _dotColor,
+                              color: alert.severityColor,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -90,45 +102,5 @@ class ActivityLogTile extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Color get _dotColor => switch (alert.severity) {
-    AlertSeverity.critical => AppColors.danger,
-    AlertSeverity.warning => AppColors.warning,
-    AlertSeverity.info => AppColors.accent,
-  };
-
-  (IconData, Color, Color) _visuals() {
-    final message = alert.message.toLowerCase();
-    final icon = message.contains('fumée') || message.contains('incendie')
-        ? Icons.local_fire_department_outlined
-        : message.contains('eau') || message.contains('fuite')
-        ? Icons.water_drop_outlined
-        : message.contains('mouvement') || message.contains('intrusion')
-        ? Icons.center_focus_strong_outlined
-        : message.contains('urgence')
-        ? Icons.gpp_maybe_outlined
-        : Icons.verified_user_outlined;
-
-    if (alert.isResolved) {
-      return (icon, AppColors.primaryContainer, AppColors.surfaceContainer);
-    }
-    return switch (alert.severity) {
-      AlertSeverity.critical => (
-        icon,
-        AppColors.error,
-        AppColors.dangerSurface,
-      ),
-      AlertSeverity.warning => (
-        icon,
-        AppColors.onWarningSurface,
-        AppColors.warningSurface,
-      ),
-      AlertSeverity.info => (
-        icon,
-        AppColors.primaryContainer,
-        AppColors.surfaceContainer,
-      ),
-    };
   }
 }

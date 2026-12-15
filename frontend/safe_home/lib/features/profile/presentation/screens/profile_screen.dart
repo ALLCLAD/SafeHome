@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/notifications/push_providers.dart';
+import '../../../../core/realtime/realtime_providers.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/async_value_view.dart';
@@ -14,6 +16,7 @@ import '../../../../core/widgets/status_badge.dart';
 import '../../../auth/presentation/providers/auth_notifier.dart';
 import '../../../auth/presentation/providers/auth_state.dart';
 import '../providers/profile_notifiers.dart';
+import '../widgets/connectivity_status_card.dart';
 import '../widgets/profile_identity_card.dart';
 import '../widgets/profile_link_card.dart';
 import '../widgets/system_telemetry_card.dart';
@@ -36,7 +39,10 @@ class ProfileScreen extends ConsumerWidget {
         confirmLabel: 'Se déconnecter',
         destructive: true,
       );
-      if (confirmed) await ref.read(authNotifierProvider.notifier).logout();
+      if (!confirmed) return;
+      // L'appareil ne doit plus recevoir les alertes de ce compte.
+      await ref.read(pushNotificationServiceProvider).unregister();
+      await ref.read(authNotifierProvider.notifier).logout();
     }
 
     return Scaffold(
@@ -71,6 +77,11 @@ class ProfileScreen extends ConsumerWidget {
                         isRefreshing: status.isLoading,
                         onRefresh: statusNotifier.refresh,
                       ),
+                    ),
+                    const SizedBox(height: 14),
+                    ConnectivityStatusCard(
+                      realtime: ref.watch(realtimeStatusProvider),
+                      push: ref.watch(pushStatusProvider),
                     ),
                     const SizedBox(height: 20),
                     ProfileLinkCard(

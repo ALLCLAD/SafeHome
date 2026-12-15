@@ -1,3 +1,4 @@
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/api_guard.dart';
 import '../../domain/entities/alert.dart';
 import '../../domain/entities/incident_type.dart';
@@ -18,6 +19,22 @@ class SecurityRepositoryImpl implements SecurityRepository {
   @override
   Future<Alert> resolveAlert(int alertId) =>
       guardApiCall(() => _remote.resolveAlert(alertId));
+
+  @override
+  Future<int> resolveAllAlerts() => guardApiCall(() async {
+    try {
+      return await _remote.resolveAllAlerts();
+    } on ApiException catch (error) {
+      final status = error.statusCode;
+      if (error.isNetworkError || status == 401 || status == 403) rethrow;
+      // Backend sans `/alerts/resolve-all` : résolution une par une.
+      final active = (await _remote.getAlerts()).where((a) => a.isActive);
+      for (final alert in active) {
+        await _remote.resolveAlert(alert.id);
+      }
+      return active.length;
+    }
+  });
 
   @override
   Future<Alert> triggerEmergencyLockdown() =>

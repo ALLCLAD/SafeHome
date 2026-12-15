@@ -11,6 +11,7 @@ import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/dashboard/presentation/screens/thermostat_screen.dart';
 import '../../features/profile/presentation/screens/audit_log_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/surveillance/presentation/screens/alerts_screen.dart';
 import '../../features/surveillance/presentation/screens/surveillance_screen.dart';
 import '../widgets/feedback_state.dart';
 import 'app_routes.dart';
@@ -72,6 +73,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.surveillance,
                 builder: (context, state) => const SurveillanceScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.alertsSegment,
+                    builder: (context, state) => const AlertsScreen(),
+                  ),
+                ],
               ),
             ],
           ),

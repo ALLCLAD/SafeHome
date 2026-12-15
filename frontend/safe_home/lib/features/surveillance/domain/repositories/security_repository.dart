@@ -8,6 +8,9 @@ abstract interface class SecurityRepository {
 
   Future<Alert> resolveAlert(int alertId);
 
+  /// Résout toutes les alertes actives ; renvoie leur nombre.
+  Future<int> resolveAllAlerts();
+
   /// Verrouille immédiatement toutes les serrures et déclenche l'alarme.
   Future<Alert> triggerEmergencyLockdown();
 

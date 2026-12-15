@@ -10,6 +10,7 @@ import '../models/alert_model.dart';
 abstract interface class SecurityRemoteDataSource {
   Future<List<Alert>> getAlerts();
   Future<Alert> resolveAlert(int alertId);
+  Future<int> resolveAllAlerts();
   Future<Alert> triggerEmergency();
   Future<Alert> simulateIncident(IncidentType incident);
 }
@@ -28,6 +29,16 @@ class SecurityRemoteDataSourceImpl implements SecurityRemoteDataSource {
   @override
   Future<Alert> resolveAlert(int alertId) =>
       _single(() => _dio.put<dynamic>('/alerts/$alertId/resolve'));
+
+  @override
+  Future<int> resolveAllAlerts() async {
+    final response = await _request(
+      () => _dio.put<dynamic>('/alerts/resolve-all'),
+    );
+    ensureApiSuccess(response);
+    final data = (response.data as Map)['data'];
+    return data is num ? data.toInt() : 0;
+  }
 
   @override
   Future<Alert> triggerEmergency() =>
