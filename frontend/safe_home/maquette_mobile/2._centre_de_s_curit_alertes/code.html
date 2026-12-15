@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SafeHome - Centre de Surveillance &amp; Alertes</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Inter Google Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#a3b7ff",
+            "on-background": "#131b2e",
+            "on-secondary-fixed": "#001e2f",
+            "primary-container": "#25449a",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#89ceff",
+            "inverse-primary": "#b5c4ff",
+            "tertiary": "#003c27",
+            "secondary": "#006591",
+            "surface-tint": "#3c59b0",
+            "primary-fixed": "#dce1ff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-primary-fixed": "#00164d",
+            "background": "#faf8ff",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#eaedff",
+            "tertiary-container": "#005539",
+            "surface-variant": "#dae2fd",
+            "surface-container-high": "#e2e7ff",
+            "secondary-fixed": "#c9e6ff",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "on-secondary-container": "#004666",
+            "secondary-container": "#39b8fd",
+            "surface": "#faf8ff",
+            "on-surface": "#131b2e",
+            "surface-container-highest": "#dae2fd",
+            "surface-container-low": "#f2f3ff",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#214096",
+            "on-tertiary-fixed": "#002113",
+            "inverse-surface": "#283044",
+            "on-tertiary-fixed-variant": "#005236",
+            "outline-variant": "#c4c6d4",
+            "on-tertiary-container": "#3dd197",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d2d9f4",
+            "on-surface-variant": "#444652",
+            "tertiary-fixed": "#6ffbbe",
+            "primary": "#002b82",
+            "outline": "#747683",
+            "surface-bright": "#faf8ff",
+            "on-secondary-fixed-variant": "#004c6e",
+            "primary-fixed-dim": "#b5c4ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-xl": ["Inter"],
+            "headline-xl-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "numerical-display": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-xl": ["32px", { "lineHeight": "38px", "fontWeight": "700" }],
+            "headline-xl-mobile": ["26px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "numerical-display": ["36px", { "lineHeight": "40px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex justify-center antialiased select-none font-body-md text-body-md">
+<!-- Mobile Simulator Frame (Flutter style 390px) -->
+<div class="w-full max-w-[390px] min-h-screen bg-background flex flex-col relative pb-28 shadow-2xl">
+<!-- Top Status / Safe Area Bar -->
+<div class="w-full pt-3 px-5 flex justify-between items-center bg-surface">
+<span class="text-label-sm font-label-sm text-outline font-semibold tracking-tight">09:41</span>
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- TopAppBar Shared Component Anchor -->
+<header class="bg-surface shadow-sm">
+<div class="flex justify-between items-center w-full px-5 py-3 max-w-lg mx-auto">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div>
+<h1 class="text-headline-md font-headline-md text-primary tracking-tight leading-none">SafeHome</h1>
+<span class="text-label-sm font-label-sm text-outline">Sécurité &amp; Surveillance</span>
+</div>
+</div>
+<!-- MQTT / HiveMQ Secure Network Indicator & Notification button -->
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5 px-2.5 py-1 bg-surface-container rounded-full text-secondary">
+<span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span>
+<span class="text-label-sm font-label-sm font-semibold">HiveMQ TLS</span>
+</div>
+<button class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface active:scale-[0.98] transition-all duration-200">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="px-5 pt-4 flex flex-col gap-5">
+<!-- HÉROS : Badge de Sécurité Global -->
+<section class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-tertiary-container/20 flex flex-col items-center text-center relative overflow-hidden">
+<!-- Subtle glow accent top -->
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-24 bg-tertiary-fixed-dim/20 blur-2xl rounded-full pointer-events-none"></div>
+<!-- Shield Protector Badge -->
+<div class="w-20 h-20 rounded-full bg-tertiary-container/10 border-2 border-tertiary-container/30 flex items-center justify-center mb-3.5 relative">
+<span class="material-symbols-outlined text-tertiary-container text-[42px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+<div class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-tertiary text-[14px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high mb-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container"></span>
+<span class="text-label-md font-label-md text-tertiary">Maison entièrement sécurisée</span>
+</div>
+<p class="text-label-sm font-label-sm text-outline mb-5">
+          0 anomalie détectée • 8 capteurs actifs
+        </p>
+<!-- Sélecteur d'armement 3-états tactile -->
+<div class="w-full bg-surface-container-low p-1 rounded-xl flex items-center gap-1">
+<button class="flex-1 py-2 px-1 text-label-sm font-label-sm rounded-lg text-on-surface-variant hover:text-on-surface transition-all active:scale-[0.98]" id="mode-disarmed" onclick="setMode('disarmed')">
+            Désarmé
+          </button>
+<button class="flex-1 py-2 px-1 text-label-sm font-label-sm rounded-lg text-on-surface-variant hover:text-on-surface transition-all active:scale-[0.98]" id="mode-partial" onclick="setMode('partial')">
+            Partiel / Nuit
+          </button>
+<button class="flex-1 py-2 px-1 text-label-sm font-label-sm rounded-lg bg-primary-container text-on-primary shadow-sm font-semibold transition-all active:scale-[0.98]" id="mode-total" onclick="setMode('total')">
+            Total (Actif)
+          </button>
+</div>
+</section>
+<!-- Bouton d'Urgence / Verrouillage Général SOS -->
+<section>
+<button class="w-full h-[52px] bg-error text-on-error rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all duration-200" id="emergency-btn" onclick="triggerLockdown()">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">gpp_maybe</span>
+<span>Verrouillage d'urgence</span>
+</button>
+<p class="text-center text-[10px] text-outline mt-1.5 font-label-sm">
+          Ferme immédiatement toutes les serrures, volets et garage en 1 tap
+        </p>
+</section>
+<!-- Journal d'Activité en direct (Feed / Timeline horodaté) -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">history</span>
+<h2 class="text-headline-md font-headline-md text-on-surface">Journal d'activité en temps réel</h2>
+</div>
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+</div>
+<div class="flex flex-col gap-2.5">
+<!-- Item 1: Garage Motion (Amber/Yellow warning badge) -->
+<div class="bg-surface-container-lowest p-3.5 rounded-xl border border-outline-variant/30 flex items-start justify-between shadow-sm">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[19px]">motion_sensor_active</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="text-label-sm font-label-sm font-semibold text-on-surface">10:14</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="text-body-sm font-body-sm text-on-surface font-medium">Mouvement détecté</span>
+</div>
+<span class="text-label-sm font-label-sm text-outline">Zone : Garage Sud</span>
+</div>
+</div>
+<button class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-highest text-primary text-label-sm font-label-sm active:scale-[0.98] transition-all shrink-0">
+<span class="material-symbols-outlined text-[15px]">videocam</span>
+<span>Voir clip</span>
+</button>
+</div>
+<!-- Item 2: Door unlocked by Alex (Blue Info) -->
+<div class="bg-surface-container-lowest p-3.5 rounded-xl border border-outline-variant/30 flex items-start gap-3 shadow-sm">
+<div class="w-9 h-9 rounded-lg bg-secondary-fixed/50 flex items-center justify-center text-secondary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[19px]">lock_open</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="text-label-sm font-label-sm font-semibold text-on-surface">08:30</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="text-body-sm font-body-sm text-on-surface font-medium">Porte d'entrée déverrouillée</span>
+</div>
+<span class="text-label-sm font-label-sm text-outline">Par Alex via Badge RFID sécurisé</span>
+</div>
+</div>
+<!-- Item 3: Garage closed automatically (Green Success) -->
+<div class="bg-surface-container-lowest p-3.5 rounded-xl border border-outline-variant/30 flex items-start gap-3 shadow-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-tertiary-container shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[19px]">garage</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="text-label-sm font-label-sm font-semibold text-on-surface">Hier 22:00</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+<span class="text-body-sm font-body-sm text-on-surface font-medium">Garage fermé automatiquement</span>
+</div>
+<span class="text-label-sm font-label-sm text-outline">Exécuté par Routine de nuit</span>
+</div>
+</div>
+<!-- Item 4: Alarm armed in total mode (Green Success) -->
+<div class="bg-surface-container-lowest p-3.5 rounded-xl border border-outline-variant/30 flex items-start gap-3 shadow-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-container shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="text-label-sm font-label-sm font-semibold text-on-surface">Hier 19:15</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span class="text-body-sm font-body-sm text-on-surface font-medium">Alarme armée en mode 'Total'</span>
+</div>
+<span class="text-label-sm font-label-sm text-outline">Activation globale manuelle</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Panneau de Simulation d'Incidents (Mode Démo / Soutenance) -->
+<section class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/40 shadow-sm relative overflow-hidden mb-2">
+<div class="flex items-center gap-2 mb-2">
+<div class="w-6 h-6 rounded-md bg-surface-container-highest flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[16px]">science</span>
+</div>
+<span class="text-label-md font-label-md text-primary">Outils de démonstration &amp; soutenance</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-3">
+          Testez les réactions en temps réel du hub domotique :
+        </p>
+<!-- Puces interactives cliquables -->
+<div class="flex flex-col gap-2">
+<!-- Chip 1: Fuite d'Eau -->
+<button class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 text-on-surface active:scale-[0.98] transition-all" onclick="simulateIncident('Fuite d\'eau détectée cuisine ! Coupure vanne automatique.')">
+<span class="flex items-center gap-2.5 text-label-md font-label-md text-on-surface">
+<span class="material-symbols-outlined text-secondary-container text-[18px]">water_drop</span>
+<span>💧 Simuler Fuite d'Eau Cuisine</span>
+</span>
+<span class="material-symbols-outlined text-[18px] text-outline">play_circle</span>
+</button>
+<!-- Chip 2: Détection Fumée -->
+<button class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 text-on-surface active:scale-[0.98] transition-all" onclick="simulateIncident('Alerte Incendie ! Détecteur optique fumée activé.')">
+<span class="flex items-center gap-2.5 text-label-md font-label-md text-on-surface">
+<span class="material-symbols-outlined text-error text-[18px]">local_fire_department</span>
+<span>🔥 Simuler Détection Fumée</span>
+</span>
+<span class="material-symbols-outlined text-[18px] text-outline">play_circle</span>
+</button>
+<!-- Chip 3: Intrusion Garage -->
+<button class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 text-on-surface active:scale-[0.98] transition-all" onclick="simulateIncident('Sirène 105dB enclenchée ! Intrusion Garage confirmée.')">
+<span class="flex items-center gap-2.5 text-label-md font-label-md text-on-surface">
+<span class="material-symbols-outlined text-error text-[18px]">e911_emergency</span>
+<span>🚨 Simuler Intrusion Garage</span>
+</span>
+<span class="material-symbols-outlined text-[18px] text-outline">play_circle</span>
+</button>
+</div>
+</section>
+</main>
+<!-- BottomNavBar Shared Component Anchor (Fixed bottom-0, Sécurité Active) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface-container-lowest shadow-lg">
+<div class="max-w-[390px] w-full mx-auto flex justify-around items-center">
+<!-- Destination 1: Accueil (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Accueil</span>
+</a>
+<!-- Destination 2: Sécurité (ACTIVE - Style Active Applied) -->
+<a class="flex flex-col items-center justify-center bg-surface-container text-primary rounded-full px-4 py-1.5 active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="text-label-sm font-label-sm mt-0.5 font-semibold">Sécurité</span>
+</a>
+<!-- Destination 3: Routines (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">bolt</span>
+<span class="text-label-sm font-label-sm mt-0.5">Routines</span>
+</a>
+<!-- Destination 4: Profil (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="text-label-sm font-label-sm mt-0.5">Profil</span>
+</a>
+</div>
+</nav>
+<!-- Feedback Toast for Micro-interactions -->
+<div class="fixed top-16 left-1/2 -translate-x-1/2 max-w-[350px] w-11/12 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transition-opacity duration-300 opacity-0 pointer-events-none z-50" id="toast">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]" id="toast-icon">check_circle</span>
+<span class="text-body-sm font-body-sm flex-1 font-medium" id="toast-msg">Action effectuée</span>
+</div>
+</div>
+<script>
+    function showToast(msg, icon = 'check_circle') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+      toastMsg.innerText = msg;
+      toastIcon.innerText = icon;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function setMode(mode) {
+      const modes = ['disarmed', 'partial', 'total'];
+      modes.forEach(m => {
+        const btn = document.getElementById('mode-' + m);
+        if (m === mode) {
+          btn.className = "flex-1 py-2 px-1 text-label-sm font-label-sm rounded-lg bg-primary-container text-on-primary shadow-sm font-semibold transition-all active:scale-[0.98]";
+        } else {
+          btn.className = "flex-1 py-2 px-1 text-label-sm font-label-sm rounded-lg text-on-surface-variant hover:text-on-surface transition-all active:scale-[0.98]";
+        }
+      });
+      const labels = {
+        'disarmed': 'Système désarmé',
+        'partial': 'Mode Partiel / Nuit activé',
+        'total': 'Mode Total activé'
+      };
+      showToast(labels[mode], 'verified_user');
+    }
+
+    function triggerLockdown() {
+      showToast('Verrouillage d’urgence : serrures, volets et garage clos.', 'lock');
+    }
+
+    function simulateIncident(msg) {
+      showToast(msg, 'warning');
+    }
+  </script>
+</body></html>

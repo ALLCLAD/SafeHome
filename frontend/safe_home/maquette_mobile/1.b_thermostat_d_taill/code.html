@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SafeHome - Thermostat Intelligent</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Inter font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#a3b7ff",
+            "on-background": "#131b2e",
+            "on-secondary-fixed": "#001e2f",
+            "primary-container": "#25449a",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#89ceff",
+            "inverse-primary": "#b5c4ff",
+            "tertiary": "#003c27",
+            "secondary": "#006591",
+            "surface-tint": "#3c59b0",
+            "primary-fixed": "#dce1ff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-primary-fixed": "#00164d",
+            "background": "#faf8ff",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#eaedff",
+            "tertiary-container": "#005539",
+            "surface-variant": "#dae2fd",
+            "surface-container-high": "#e2e7ff",
+            "secondary-fixed": "#c9e6ff",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "on-secondary-container": "#004666",
+            "secondary-container": "#39b8fd",
+            "surface": "#faf8ff",
+            "on-surface": "#131b2e",
+            "surface-container-highest": "#dae2fd",
+            "surface-container-low": "#f2f3ff",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#214096",
+            "on-tertiary-fixed": "#002113",
+            "inverse-surface": "#283044",
+            "on-tertiary-fixed-variant": "#005236",
+            "outline-variant": "#c4c6d4",
+            "on-tertiary-container": "#3dd197",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d2d9f4",
+            "on-surface-variant": "#444652",
+            "tertiary-fixed": "#6ffbbe",
+            "primary": "#002b82",
+            "outline": "#747683",
+            "surface-bright": "#faf8ff",
+            "on-secondary-fixed-variant": "#004c6e",
+            "primary-fixed-dim": "#b5c4ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-xl": ["Inter"],
+            "headline-xl-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "numerical-display": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-xl": ["32px", { "lineHeight": "38px", "fontWeight": "700" }],
+            "headline-xl-mobile": ["26px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "numerical-display": ["36px", { "lineHeight": "40px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill-icon {
+      font-variation-settings: 'FILL' 1, 'wght' 500;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex justify-center selection:bg-surface-container select-none">
+<!-- Mobile Container Flutter Style 390px -->
+<div class="w-full max-w-[390px] min-h-screen flex flex-col bg-background relative shadow-2xl pb-24 overflow-x-hidden">
+<!-- Top Status Bar & TopAppBar Anchor -->
+<header class="bg-surface shadow-sm sticky top-0 z-40">
+<div class="flex justify-between items-center w-full px-5 py-3 max-w-lg mx-auto">
+<!-- Leading Icon & Brand -->
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined fill-icon text-primary" data-icon="shield" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="text-headline-md font-headline-md text-primary tracking-tight">SafeHome</span>
+</div>
+<!-- Trailing Notification Icon -->
+<button aria-label="Notifications" class="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-[0.98] transition-all duration-200">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas (Modal Sub-screen Feel) -->
+<main class="flex-1 px-5 pt-3 space-y-4">
+<!-- Modal Card Top Bar & Drag Handle -->
+<section class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-surface-container-high/40">
+<!-- Drag Handle Indicator -->
+<div class="w-9 h-1 bg-outline-variant/60 rounded-full mx-auto mb-3"></div>
+<!-- Header Controls -->
+<div class="flex items-center justify-between">
+<button class="flex items-center gap-1 text-primary hover:text-primary-container active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined font-bold text-[18px]" data-icon="arrow_back_ios">arrow_back_ios</span>
+<span class="text-label-lg font-label-lg">Salon</span>
+</button>
+<h1 class="text-headline-md font-headline-md text-on-surface tracking-tight text-center">
+            Thermostat Intelligent
+          </h1>
+<!-- Live Status Badge -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0]/60">
+<span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+<span class="text-label-sm font-label-sm text-[#065F46] tracking-tight">En chauffe</span>
+</div>
+</div>
+</section>
+<!-- Central Thermoregulation Card -->
+<section class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-surface-container-high/40 flex flex-col items-center relative overflow-hidden">
+<!-- Live Ambient Stats -->
+<div class="flex items-center gap-2 text-on-surface-variant text-label-md font-label-md bg-surface-container-low px-3 py-1.5 rounded-full mb-3">
+<span class="material-symbols-outlined text-secondary" data-icon="thermostat">thermostat</span>
+<span>Actuelle : <strong class="text-on-surface">21.8°C</strong></span>
+<span class="text-outline-variant">•</span>
+<span class="material-symbols-outlined text-secondary-container" data-icon="humidity_mid">humidity_mid</span>
+<span>Humidité : <strong class="text-on-surface">48%</strong></span>
+</div>
+<!-- Radial Dial (Circular gauge arc) -->
+<div class="relative w-[230px] h-[230px] flex items-center justify-center my-2">
+<!-- Background SVG Track with dynamic ticks -->
+<svg class="w-full h-full -rotate-90 transform" viewbox="0 0 240 240">
+<!-- Outer Dial Segmented Track -->
+<circle cx="120" cy="120" fill="transparent" r="96" stroke="#E2E8F0" stroke-dasharray="452" stroke-dashoffset="100" stroke-linecap="round" stroke-width="12"></circle>
+<!-- Active Fill Gradient Arc -->
+<circle class="transition-all duration-300" cx="120" cy="120" fill="transparent" r="96" stroke="url(#arcGradient)" stroke-dasharray="452" stroke-dashoffset="190" stroke-linecap="round" stroke-width="14"></circle>
+<defs>
+<lineargradient id="arcGradient" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#39b8fd"></stop>
+<stop offset="100%" stop-color="#25449a"></stop>
+</lineargradient>
+</defs>
+</svg>
+<!-- Dial Center Numerical Display -->
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center pt-2">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-outline font-semibold">Consigne</span>
+<div class="flex items-start justify-center">
+<span class="text-numerical-display font-numerical-display text-primary tracking-tight ml-3" id="target-temp">22.5</span>
+<span class="text-headline-md font-headline-md text-primary mt-1">°C</span>
+</div>
+<!-- Micro Subtitle Mode Status -->
+<div class="flex items-center gap-1 text-primary-container text-label-sm font-label-sm mt-0.5">
+<span class="material-symbols-outlined text-[15px] fill-icon text-secondary" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span>Chauffage actif</span>
+</div>
+</div>
+<!-- Position Pointer Indicator dot -->
+<div class="absolute top-[28px] right-[46px] w-5 h-5 bg-surface-container-lowest border-[3px] border-primary-container rounded-full shadow-md"></div>
+</div>
+<!-- Quick Adjustment Increment / Decrement Controls -->
+<div class="w-full flex items-center justify-between px-4 mt-2">
+<!-- Button Minus -->
+<button aria-label="Baisser température de 0.5°C" class="w-12 h-12 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-on-surface shadow-sm flex items-center justify-center hover:bg-surface-container active:scale-[0.96] transition-all" id="btn-minus">
+<span class="material-symbols-outlined text-headline-md" data-icon="remove">remove</span>
+</button>
+<!-- Label Center -->
+<div class="flex flex-col items-center">
+<span class="text-label-md font-label-md text-on-surface-variant font-medium">Ajuster par 0.5°C</span>
+<span class="text-label-sm font-label-sm text-outline">Plage idéale 19° - 23°</span>
+</div>
+<!-- Button Plus -->
+<button aria-label="Augmenter température de 0.5°C" class="w-12 h-12 rounded-full bg-primary-container text-on-primary shadow-md flex items-center justify-center hover:bg-primary active:scale-[0.96] transition-all" id="btn-plus">
+<span class="material-symbols-outlined text-headline-md" data-icon="add">add</span>
+</button>
+</div>
+</section>
+<!-- Climate Modes Selector (4 horizontal pills) -->
+<section class="space-y-2">
+<h2 class="text-label-md font-label-md text-on-surface-variant px-1 font-semibold uppercase tracking-wider">Mode climatique</h2>
+<div class="grid grid-cols-4 gap-2">
+<!-- Mode Éco -->
+<button class="flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-surface-container-lowest border border-surface-container-high hover:border-tertiary-container/30 transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-tertiary-container text-[20px]" data-icon="eco">eco</span>
+<span class="text-label-sm font-label-sm text-on-surface mt-1 font-medium">Éco</span>
+</button>
+<!-- Mode Confort (Actif) -->
+<button class="flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-primary-container text-on-primary shadow-sm ring-2 ring-primary/20 transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-[20px] fill-icon text-on-primary" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="text-label-sm font-label-sm text-on-primary mt-1 font-semibold">Confort</span>
+</button>
+<!-- Mode Manuel -->
+<button class="flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-surface-container-lowest border border-surface-container-high hover:border-primary-fixed-dim transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="tune">tune</span>
+<span class="text-label-sm font-label-sm text-on-surface mt-1 font-medium">Manuel</span>
+</button>
+<!-- Mode Arrêt -->
+<button class="flex flex-col items-center justify-center py-2.5 px-1 rounded-xl bg-surface-container-lowest border border-surface-container-high hover:border-error/30 transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-outline text-[20px]" data-icon="power_settings_new">power_settings_new</span>
+<span class="text-label-sm font-label-sm text-on-surface mt-1 font-medium">Arrêt</span>
+</button>
+</div>
+</section>
+<!-- Day Consumption Chart Card -->
+<section class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-surface-container-high/40 space-y-3">
+<div class="flex items-start justify-between">
+<div>
+<span class="text-label-sm font-label-sm text-outline uppercase font-semibold">Énergie</span>
+<h3 class="text-body-md font-body-md text-on-surface font-semibold">Consommation estimée aujourd'hui</h3>
+</div>
+<span class="inline-flex items-center text-label-sm font-label-sm text-tertiary-container font-semibold bg-[#ECFDF5] px-2 py-0.5 rounded-full">
+            -12% vs hier
+          </span>
+</div>
+<div class="flex items-baseline gap-1.5">
+<span class="text-headline-lg font-headline-lg text-primary tracking-tight">4.2</span>
+<span class="text-body-md font-body-md text-on-surface-variant">kWh</span>
+<span class="text-label-sm font-label-sm text-outline ml-2">~ 1,05 €</span>
+</div>
+<!-- Clean Hourly Bar Histogram (00h à 20h) -->
+<div class="pt-2">
+<div class="h-20 w-full flex items-end justify-between gap-1.5 pb-1 border-b border-surface-container">
+<!-- Bar 00h -->
+<div class="w-full bg-surface-container rounded-t-sm h-[20%] transition-all"></div>
+<!-- Bar 03h -->
+<div class="w-full bg-surface-container rounded-t-sm h-[15%] transition-all"></div>
+<!-- Bar 06h (Chauffe matin) -->
+<div class="w-full bg-secondary-container rounded-t-sm h-[75%] transition-all"></div>
+<!-- Bar 09h -->
+<div class="w-full bg-secondary-fixed rounded-t-sm h-[40%] transition-all"></div>
+<!-- Bar 12h -->
+<div class="w-full bg-surface-container rounded-t-sm h-[25%] transition-all"></div>
+<!-- Bar 15h -->
+<div class="w-full bg-surface-container rounded-t-sm h-[30%] transition-all"></div>
+<!-- Bar 18h (Pointe confort) -->
+<div class="w-full bg-primary-container rounded-t-sm h-[85%] transition-all"></div>
+<!-- Bar 20h (Actuelle) -->
+<div class="w-full bg-primary-container rounded-t-sm h-[65%] transition-all relative">
+<span class="absolute -top-4 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary"></span>
+</div>
+</div>
+<div class="flex justify-between text-label-sm font-label-sm text-outline pt-1.5 px-0.5">
+<span>00h</span>
+<span>06h</span>
+<span>12h</span>
+<span>18h</span>
+<span class="font-semibold text-primary">20h</span>
+</div>
+</div>
+</section>
+<!-- Primary Action CTA Button -->
+<section class="pt-1">
+<button class="w-full h-[52px] bg-primary-container text-on-primary rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm hover:bg-primary active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[20px]" data-icon="calendar_month">calendar_month</span>
+<span>Programmer une plage horaire</span>
+</button>
+</section>
+</main>
+<!-- BottomNavBar Anchor Component (Destination rule: Top Level destination present) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface-container-lowest shadow-lg">
+<!-- Destination 1: Accueil (Active semantic match) -->
+<a class="flex flex-col items-center justify-center bg-surface-container text-primary rounded-full px-4 py-1.5 active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined fill-icon text-[20px]" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-label-sm font-label-sm tracking-tight font-semibold mt-0.5">Accueil</span>
+</a>
+<!-- Destination 2: Sécurité -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-primary active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="shield">shield</span>
+<span class="text-label-sm font-label-sm tracking-tight mt-0.5">Sécurité</span>
+</a>
+<!-- Destination 3: Routines -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-primary active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="bolt">bolt</span>
+<span class="text-label-sm font-label-sm tracking-tight mt-0.5">Routines</span>
+</a>
+<!-- Destination 4: Profil -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-primary active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="person">person</span>
+<span class="text-label-sm font-label-sm tracking-tight mt-0.5">Profil</span>
+</a>
+</nav>
+</div>
+<!-- Micro-interaction JS for Temperature Toggles -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let currentTemp = 22.5;
+      const tempDisplay = document.getElementById('target-temp');
+      const btnPlus = document.getElementById('btn-plus');
+      const btnMinus = document.getElementById('btn-minus');
+
+      const updateTemp = (delta) => {
+        currentTemp = Math.round((currentTemp + delta) * 10) / 10;
+        if (currentTemp < 15.0) currentTemp = 15.0;
+        if (currentTemp > 28.0) currentTemp = 28.0;
+        tempDisplay.textContent = currentTemp.toFixed(1);
+      };
+
+      if (btnPlus && btnMinus && tempDisplay) {
+        btnPlus.addEventListener('click', () => updateTemp(0.5));
+        btnMinus.addEventListener('click', () => updateTemp(-0.5));
+      }
+    });
+  </script>
+</body></html>

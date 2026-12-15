@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SafeHome - Créer une routine</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#a3b7ff",
+            "on-background": "#131b2e",
+            "on-secondary-fixed": "#001e2f",
+            "primary-container": "#25449a",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#89ceff",
+            "inverse-primary": "#b5c4ff",
+            "tertiary": "#003c27",
+            "secondary": "#006591",
+            "surface-tint": "#3c59b0",
+            "primary-fixed": "#dce1ff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-primary-fixed": "#00164d",
+            "background": "#faf8ff",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#eaedff",
+            "tertiary-container": "#005539",
+            "surface-variant": "#dae2fd",
+            "surface-container-high": "#e2e7ff",
+            "secondary-fixed": "#c9e6ff",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "on-secondary-container": "#004666",
+            "secondary-container": "#39b8fd",
+            "surface": "#faf8ff",
+            "on-surface": "#131b2e",
+            "surface-container-highest": "#dae2fd",
+            "surface-container-low": "#f2f3ff",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#214096",
+            "on-tertiary-fixed": "#002113",
+            "inverse-surface": "#283044",
+            "on-tertiary-fixed-variant": "#005236",
+            "outline-variant": "#c4c6d4",
+            "on-tertiary-container": "#3dd197",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d2d9f4",
+            "on-surface-variant": "#444652",
+            "tertiary-fixed": "#6ffbbe",
+            "primary": "#002b82",
+            "outline": "#747683",
+            "surface-bright": "#faf8ff",
+            "on-secondary-fixed-variant": "#004c6e",
+            "primary-fixed-dim": "#b5c4ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-xl": ["Inter"],
+            "headline-xl-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "numerical-display": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-xl": ["32px", { "lineHeight": "38px", "fontWeight": "700" }],
+            "headline-xl-mobile": ["26px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "numerical-display": ["36px", { "lineHeight": "40px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-slate-900 text-on-surface antialiased flex justify-center items-start min-h-screen sm:py-6 font-body-md text-body-md select-none">
+<!-- Mobile Frame Container (Flutter 390px emulation canvas) -->
+<div class="relative w-full max-w-[390px] h-[844px] max-h-screen bg-background overflow-hidden flex flex-col sm:rounded-[40px] shadow-2xl border border-slate-800/40">
+<!-- Ambient / Background Content preview beneath the bottom sheet -->
+<div class="absolute inset-0 bg-slate-950/40 z-10 backdrop-blur-[2px] transition-opacity"></div>
+<!-- Top Bar Mock behind modal backdrop -->
+<header class="bg-surface shadow-sm z-0">
+<div class="flex justify-between items-center w-full px-5 py-3 max-w-lg mx-auto">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="text-headline-md font-headline-md text-primary tracking-tight">SafeHome</span>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-[0.98] transition-all duration-200">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</div>
+</header>
+<!-- Modal / Bottom Sheet Layer (Sous-écran 3.B) -->
+<div class="relative z-20 flex-1 flex flex-col bg-surface-container-lowest rounded-t-[28px] shadow-[0_-8px_32px_rgba(15,23,42,0.18)] mt-12 overflow-hidden">
+<!-- Drag Handle -->
+<div class="w-full flex justify-center pt-3 pb-1 cursor-grab">
+<div class="w-10 h-1 rounded-full bg-outline-variant/60"></div>
+</div>
+<!-- Modal Header -->
+<div class="px-5 pt-2 pb-3 flex items-start justify-between border-b border-surface-container-high/40">
+<div>
+<h1 class="text-headline-lg font-headline-lg text-primary tracking-tight">Créer une routine</h1>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">Définissez un déclencheur et une action automatisée</p>
+</div>
+<button aria-label="Fermer" class="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-all active:scale-95">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+<!-- Modal Scrollable Content -->
+<div class="flex-1 overflow-y-auto px-5 py-4 space-y-4 pb-28">
+<!-- Input Nom de la routine -->
+<div class="space-y-1.5">
+<label class="text-label-md font-label-md text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-primary">edit_note</span>
+            Nom de l'automatisation
+          </label>
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container-low border border-surface-container-highest rounded-xl px-3.5 py-2.5 text-body-md font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container focus:bg-surface-container-lowest transition-all placeholder:text-outline" placeholder="Nom : ex. Arrivée à la maison" type="text" value="Fermeture du soir"/>
+</div>
+</div>
+<!-- BLOC 1: QUAND (Déclencheur) -->
+<div class="bg-surface-container-lowest border-2 border-primary-container/20 rounded-2xl p-4 shadow-sm relative">
+<!-- Card Header & Badge -->
+<div class="flex items-center justify-between mb-3.5">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary-container text-surface-container-lowest text-label-sm font-label-sm flex items-center justify-center font-bold">1</span>
+<span class="text-label-lg font-label-lg text-primary tracking-wide">QUAND (Déclencheur)</span>
+</div>
+<span class="text-label-sm font-label-sm bg-surface-container text-primary font-semibold px-2 py-0.5 rounded-full">Condition initiale</span>
+</div>
+<!-- Trigger Type Tabs -->
+<div class="grid grid-cols-2 gap-2 mb-3">
+<!-- Active Option: Une heure précise -->
+<button class="flex items-center gap-2 p-2.5 rounded-xl border-2 border-primary-container bg-surface-container-low text-left transition-all">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">schedule</span>
+<div>
+<p class="text-label-md font-label-md text-primary-container leading-none">Une heure précise</p>
+<p class="text-[10px] text-on-surface-variant font-medium mt-0.5">Horaire / Routine</p>
+</div>
+</button>
+<!-- Secondary Option: Un capteur -->
+<button class="flex items-center gap-2 p-2.5 rounded-xl border border-surface-container-highest bg-surface-container-lowest text-left opacity-75 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined text-outline">sensors</span>
+<div>
+<p class="text-label-md font-label-md text-on-surface leading-none">Un capteur</p>
+<p class="text-[10px] text-on-surface-variant font-medium mt-0.5">Mouvement, ouverture</p>
+</div>
+</button>
+</div>
+<!-- Time Picker Controller -->
+<div class="bg-surface-container-low/70 border border-surface-container-high rounded-xl p-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="bg-primary-container/10 p-2 rounded-lg text-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">alarm</span>
+</div>
+<div>
+<span class="text-numerical-display font-numerical-display text-primary font-bold tracking-tight">22:00</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Récurrence : <span class="font-semibold text-on-surface">Tous les jours</span></p>
+</div>
+</div>
+<button class="px-3 py-1.5 text-label-sm font-label-sm bg-surface-container-lowest text-primary font-semibold border border-surface-container-highest rounded-lg shadow-sm hover:bg-surface-container active:scale-95 transition-all">
+              Modifier
+            </button>
+</div>
+<!-- Secondary Trigger Preview (Sensors Selector) -->
+<div class="mt-2.5 pt-2.5 border-t border-surface-container-high/60 flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm text-outline">tune</span>
+<span class="text-label-sm font-label-sm">Filtre optionnel :</span>
+<span class="text-label-sm font-label-sm font-semibold text-on-surface">Détecteur mouvement Salon</span>
+</div>
+<span class="material-symbols-outlined text-outline text-base">expand_more</span>
+</div>
+</div>
+<!-- Connecting Node / Badge ALORS -->
+<div class="relative flex items-center justify-center py-0.5">
+<div aria-hidden="true" class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-dashed border-primary-container/30"></div>
+</div>
+<div class="relative flex items-center gap-1 bg-primary text-surface-container-lowest px-3 py-1 rounded-full shadow-md text-label-sm font-label-sm tracking-wider">
+<span class="material-symbols-outlined text-xs">arrow_downward</span>
+<span>ALORS</span>
+</div>
+</div>
+<!-- BLOC 2: ALORS (Action) -->
+<div class="bg-surface-container-lowest border-2 border-primary-container/20 rounded-2xl p-4 shadow-sm relative">
+<!-- Card Header & Badge -->
+<div class="flex items-center justify-between mb-3.5">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary-container text-surface-container-lowest text-label-sm font-label-sm flex items-center justify-center font-bold">2</span>
+<span class="text-label-lg font-label-lg text-primary tracking-wide">ALORS (Action)</span>
+</div>
+<span class="text-label-sm font-label-sm bg-surface-container text-primary font-semibold px-2 py-0.5 rounded-full">Équipement cible</span>
+</div>
+<!-- Device Selector Dropdown Stylisé -->
+<div class="space-y-1.5 mb-3.5">
+<label class="text-label-sm font-label-sm text-on-surface-variant font-medium">Appareil sélectionné</label>
+<div class="flex items-center justify-between bg-surface-container-low border border-surface-container-highest rounded-xl px-3.5 py-2.5">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest text-primary-container flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-lg">garage</span>
+</div>
+<div>
+<p class="text-body-md font-body-md font-semibold text-on-surface leading-tight">Porte de garage motorisée</p>
+<p class="text-[11px] text-outline">Garage Sud • Somfy RTS</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">unfold_more</span>
+</div>
+</div>
+<!-- Target State Selector -->
+<div class="space-y-1.5 mb-3.5">
+<label class="text-label-sm font-label-sm text-on-surface-variant font-medium">Action à exécuter</label>
+<div class="grid grid-cols-2 gap-2 bg-surface-container-low p-1 rounded-xl">
+<button class="py-2 px-3 rounded-lg bg-primary-container text-surface-container-lowest text-label-md font-label-md font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-all">
+<span class="material-symbols-outlined text-base">lock</span>
+                Fermer
+              </button>
+<button class="py-2 px-3 rounded-lg text-on-surface-variant hover:text-on-surface text-label-md font-label-md font-medium flex items-center justify-center gap-1.5 transition-all">
+<span class="material-symbols-outlined text-base">lock_open</span>
+                Ouvrir
+              </button>
+</div>
+</div>
+<!-- Execution Delay Option -->
+<div class="flex items-center justify-between px-3 py-2 bg-surface-container-low/50 rounded-xl border border-surface-container-high/60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-base">timer</span>
+<span class="text-label-md font-label-md text-on-surface">Délai d'exécution</span>
+</div>
+<span class="text-label-sm font-label-sm font-semibold text-primary bg-surface-container px-2.5 py-1 rounded-lg">Immédiat</span>
+</div>
+</div>
+<!-- Dynamic Visual Summary Pill -->
+<div class="bg-surface-container-low border border-surface-container-high p-3 rounded-xl flex items-center gap-2.5 shadow-xs">
+<span class="material-symbols-outlined text-primary-container text-xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+<div class="flex-1 text-label-sm font-label-sm text-on-surface">
+<span class="text-outline font-normal">Résumé : </span>
+<span class="font-semibold text-primary">Tous les jours à 22h00</span>
+<span class="mx-1 text-primary-container font-bold">➔</span>
+<span class="font-semibold text-on-surface">Fermer le garage</span>
+</div>
+</div>
+<!-- Action Validation Buttons -->
+<div class="space-y-2 pt-2">
+<button class="w-full h-[52px] bg-primary-container hover:bg-primary active:scale-[0.98] transition-all text-surface-container-lowest font-label-lg text-label-lg rounded-[14px] shadow-md flex items-center justify-center gap-2 font-semibold">
+<span class="material-symbols-outlined text-xl">save</span>
+            Enregistrer la routine
+          </button>
+<button class="w-full py-2.5 text-label-md font-label-md text-outline hover:text-on-surface transition-colors text-center font-medium">
+            Annuler
+          </button>
+</div>
+</div>
+</div>
+<!-- Shared Bottom Navigation Bar (Mandatory Shell Anchor) -->
+<!-- JSON: label_texts: ["Accueil", "Sécurité", "Routines", "Profil"] -->
+<!-- JSON: icons: ["home", "shield", "bolt", "person"] -->
+<!-- Active State: 'Routines' tab maps directly to automation flow -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface-container-lowest dark:bg-inverse-surface shadow-lg">
+<!-- Tab 1: Accueil (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-4 py-1.5 hover:text-primary dark:hover:text-inverse-primary active:scale-[0.98] transition-all duration-200">
+<span class="material-symbols-outlined text-2xl">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Accueil</span>
+</button>
+<!-- Tab 2: Sécurité (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-4 py-1.5 hover:text-primary dark:hover:text-inverse-primary active:scale-[0.98] transition-all duration-200">
+<span class="material-symbols-outlined text-2xl">shield</span>
+<span class="text-label-sm font-label-sm mt-0.5">Sécurité</span>
+</button>
+<!-- Tab 3: Routines (ACTIVE) -->
+<button class="flex flex-col items-center justify-center bg-surface-container dark:bg-surface-container-high text-primary dark:text-primary-fixed rounded-full px-4 py-1.5 active:scale-[0.98] transition-all duration-200">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-label-sm font-label-sm font-semibold mt-0.5">Routines</span>
+</button>
+<!-- Tab 4: Profil (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-4 py-1.5 hover:text-primary dark:hover:text-inverse-primary active:scale-[0.98] transition-all duration-200">
+<span class="material-symbols-outlined text-2xl">person</span>
+<span class="text-label-sm font-label-sm mt-0.5">Profil</span>
+</button>
+</nav>
+</div>
+</body></html>

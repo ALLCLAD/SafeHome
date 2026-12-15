@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>SafeHome — Connexion Sécurisée</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#a3b7ff",
+            "on-background": "#131b2e",
+            "on-secondary-fixed": "#001e2f",
+            "primary-container": "#25449a",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#89ceff",
+            "inverse-primary": "#b5c4ff",
+            "tertiary": "#003c27",
+            "secondary": "#006591",
+            "surface-tint": "#3c59b0",
+            "primary-fixed": "#dce1ff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-primary-fixed": "#00164d",
+            "background": "#faf8ff",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#eaedff",
+            "tertiary-container": "#005539",
+            "surface-variant": "#dae2fd",
+            "surface-container-high": "#e2e7ff",
+            "secondary-fixed": "#c9e6ff",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "on-secondary-container": "#004666",
+            "secondary-container": "#39b8fd",
+            "surface": "#faf8ff",
+            "on-surface": "#131b2e",
+            "surface-container-highest": "#dae2fd",
+            "surface-container-low": "#f2f3ff",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#214096",
+            "on-tertiary-fixed": "#002113",
+            "inverse-surface": "#283044",
+            "on-tertiary-fixed-variant": "#005236",
+            "outline-variant": "#c4c6d4",
+            "on-tertiary-container": "#3dd197",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d2d9f4",
+            "on-surface-variant": "#444652",
+            "tertiary-fixed": "#6ffbbe",
+            "primary": "#002b82",
+            "outline": "#747683",
+            "surface-bright": "#faf8ff",
+            "on-secondary-fixed-variant": "#004c6e",
+            "primary-fixed-dim": "#b5c4ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-xl": ["Inter"],
+            "headline-xl-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "numerical-display": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-xl": ["32px", { "lineHeight": "38px", "fontWeight": "700" }],
+            "headline-xl-mobile": ["26px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "numerical-display": ["36px", { "lineHeight": "40px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1;
+    }
+    /* Subtle touch micro-transitions */
+    .touch-target {
+      min-width: 48px;
+      min-height: 48px;
+    }
+    /* Hardware inset channel imitation */
+    .inset-track {
+      box-shadow: inset 0px 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .card-shadow {
+      box-shadow: 0px 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .active-press:active {
+      transform: scale(0.985);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#F8FAFC] text-on-surface antialiased h-full flex justify-center items-start selection:bg-surface-variant selection:text-primary min-h-screen">
+<!-- Mobile Frame Simulator Container (390px Max Width) -->
+<main class="w-full max-w-[390px] min-h-screen bg-[#F8FAFC] flex flex-col justify-between px-5 pt-8 pb-7">
+<!-- Top Decorative Status Bar Space -->
+<div>
+<div class="flex justify-between items-center text-outline text-label-sm font-label-sm px-1 mb-4 select-none opacity-80">
+<span>09:41</span>
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-[15px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[17px] fill" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- SafeHome Branding Header -->
+<header class="flex flex-col items-center text-center mt-2 mb-6">
+<!-- Shield Emblem Container -->
+<div class="relative w-20 h-20 mb-3 flex items-center justify-center">
+<div class="absolute inset-0 bg-primary-fixed/30 rounded-2xl blur-md -z-0"></div>
+<div class="relative w-20 h-20 bg-surface-container-lowest rounded-2xl flex items-center justify-center border border-outline-variant/30 card-shadow">
+<!-- Shield Graphic with Inner House & Padlock -->
+<div class="relative flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[48px] text-primary-container fill" data-icon="shield">shield</span>
+<div class="absolute inset-0 flex items-center justify-center -mt-0.5">
+<span class="material-symbols-outlined text-[20px] text-surface-container-lowest" data-icon="lock">lock</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Typography Cluster -->
+<div class="flex items-center space-x-1">
+<h1 class="text-headline-xl-mobile font-headline-xl-mobile tracking-tight text-primary">Safe<span class="text-on-background">Home</span></h1>
+</div>
+<p class="text-[10px] tracking-widest font-label-md text-secondary uppercase mt-0.5 font-semibold">
+          Sécurité &amp; Domotique
+        </p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-2 max-w-[270px]">
+          Vivez serein, votre maison est protégée
+        </p>
+</header>
+<!-- Main Login Card Module -->
+<section class="bg-surface-container-lowest rounded-[20px] p-5 border border-outline-variant/30 card-shadow">
+<form class="space-y-4" id="loginForm" onsubmit="event.preventDefault();">
+<!-- Field: Email -->
+<div class="space-y-1.5">
+<label class="block text-label-md font-label-md text-on-surface" for="email">
+              Adresse email
+            </label>
+<div class="relative flex items-center">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-[20px]" data-icon="mail">mail</span>
+</div>
+<input autocomplete="email" class="w-full h-[50px] pl-11 pr-4 bg-background inset-track border border-outline-variant/40 rounded-xl text-body-md font-body-md text-on-background placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/30 focus:border-primary-container transition-all" id="email" name="email" placeholder="nom@exemple.fr" required="" type="email" value="alex.dupont@safehome.fr"/>
+</div>
+</div>
+<!-- Field: Mot de passe -->
+<div class="space-y-1.5">
+<label class="block text-label-md font-label-md text-on-surface" for="password">
+              Mot de passe
+            </label>
+<div class="relative flex items-center">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-[20px]" data-icon="lock">lock</span>
+</div>
+<input autocomplete="current-password" class="w-full h-[50px] pl-11 pr-12 bg-background inset-track border border-outline-variant/40 rounded-xl text-body-md font-body-md text-on-background tracking-wider placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/30 focus:border-primary-container transition-all" id="password" name="password" placeholder="••••••••" required="" type="password" value="password1234"/>
+<button aria-label="Afficher ou masquer le mot de passe" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-outline hover:text-on-surface transition-colors touch-target justify-center" id="togglePassword" type="button">
+<span class="material-symbols-outlined text-[21px]" data-icon="visibility" id="eyeIcon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Utility Options: Se souvenir & Mot de passe oublié -->
+<div class="flex items-center justify-between pt-0.5">
+<label class="flex items-center space-x-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container/20 accent-primary-container cursor-pointer transition-all" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Se souvenir de moi</span>
+</label>
+<a class="text-label-md font-label-md text-primary hover:underline transition-all focus:outline-none focus:ring-1 focus:ring-primary rounded" href="#">
+              Mot de passe oublié ?
+            </a>
+</div>
+<!-- Primary CTA Button -->
+<button class="w-full h-[52px] bg-primary-container text-on-primary rounded-[14px] flex items-center justify-center space-x-2 text-label-lg font-label-lg shadow-sm hover:brightness-105 active-press transition-all duration-200 mt-2" type="submit">
+<span>Se connecter</span>
+<span class="material-symbols-outlined text-[19px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</form>
+<!-- Biometrics Divider -->
+<div class="relative my-5">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-outline-variant/30"></div>
+</div>
+<div class="relative flex justify-center text-center">
+<span class="bg-surface-container-lowest px-3 text-[10px] font-label-sm text-outline tracking-wider uppercase font-semibold">
+              Ou déverrouillage rapide
+            </span>
+</div>
+</div>
+<!-- Biometric Fast Action Card / Trigger -->
+<button class="w-full py-3 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 flex items-center justify-center space-x-3 text-primary-container active-press transition-all duration-200" id="biometricTrigger" type="button">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-xs">
+<!-- Face ID / Biometrics Glyph -->
+<span class="material-symbols-outlined text-[22px] text-primary-container" data-icon="fingerprint">fingerprint</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface">
+            Se connecter avec Face ID
+          </span>
+</button>
+</section>
+</div>
+<!-- Security & Encryption Trust Footer -->
+<footer class="mt-6 flex flex-col items-center text-center space-y-2">
+<!-- Trust Badge -->
+<div class="inline-flex items-center space-x-1.5 px-3 py-1 bg-surface-container-low/80 rounded-full border border-outline-variant/20">
+<span class="material-symbols-outlined text-[14px] text-tertiary-container fill" data-icon="verified_user">verified_user</span>
+<span class="text-[11px] font-label-sm text-on-surface-variant font-medium tracking-tight">
+          Chiffrement de bout en bout AES-256 certifié
+        </span>
+</div>
+<!-- French Legal Notice Subtext -->
+<p class="text-[10px] font-label-sm text-outline">
+        SafeHome France © 2025 • Système certifié NF&amp;A2P
+      </p>
+</footer>
+</main>
+<!-- Interactive Logic for Password Toggle & Biometric Feedback -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Toggle Password Visibility
+      const togglePasswordBtn = document.getElementById('togglePassword');
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eyeIcon');
+
+      if (togglePasswordBtn && passwordInput && eyeIcon) {
+        togglePasswordBtn.addEventListener('click', () => {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          eyeIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          eyeIcon.setAttribute('data-icon', isPassword ? 'visibility_off' : 'visibility');
+        });
+      }
+
+      // Quick Biometric Interaction Feedback
+      const biometricBtn = document.getElementById('biometricTrigger');
+      if (biometricBtn) {
+        biometricBtn.addEventListener('click', () => {
+          const originalText = biometricBtn.innerHTML;
+          biometricBtn.classList.add('bg-surface-variant');
+          biometricBtn.innerHTML = `
+            <div class="w-5 h-5 border-2 border-primary-container border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-label-md font-label-md text-primary-container">Vérification Face ID en cours...</span>
+          `;
+          setTimeout(() => {
+            biometricBtn.classList.remove('bg-surface-variant');
+            biometricBtn.innerHTML = originalText;
+          }, 1400);
+        });
+      }
+    });
+  </script>
+</body></html>
