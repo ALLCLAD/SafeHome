@@ -1,0 +1,25 @@
+/// Chemins de navigation centralisés (aucune chaîne en dur dans les écrans).
+abstract final class AppRoutes {
+  static const String splash = '/splash';
+  static const String login = '/login';
+
+  // Onglets de la barre de navigation (StatefulShellRoute).
+  static const String dashboard = '/dashboard';
+  static const String surveillance = '/surveillance';
+  static const String automations = '/automations';
+  static const String profile = '/profile';
+
+  // Sous-écrans.
+  static const String thermostatSegment = 'thermostat/:id';
+  static const String auditSegment = 'audit';
+  static const String auditLog = '$profile/$auditSegment';
+
+  /// Paramètre de requête ouvrant le créateur de routine sur un équipement.
+  static const String newRoutineParam = 'nouvelle-routine';
+
+  static String thermostatDetail(int deviceId) =>
+      '$dashboard/thermostat/$deviceId';
+
+  static String newRoutineFor(int deviceId) =>
+      '$automations?$newRoutineParam=$deviceId';
+}
