@@ -14,7 +14,6 @@ class RoutinesNotifier extends AsyncNotifier<List<Routine>> {
     final result = await AsyncValue.guard(
       () => ref.read(getRoutinesUseCaseProvider)(),
     );
-    if (!ref.mounted) return;
     if (result.hasError && state.hasValue) {
       _reportError(result.error!);
       return;
@@ -27,9 +26,8 @@ class RoutinesNotifier extends AsyncNotifier<List<Routine>> {
     _replace(routine.copyWith(isActive: !routine.isActive));
     try {
       final updated = await ref.read(toggleRoutineUseCaseProvider)(routine.id);
-      if (ref.mounted) _replace(updated);
+      _replace(updated);
     } on Object catch (error) {
-      if (!ref.mounted) return;
       _replace(routine);
       _reportError(error);
     }
@@ -40,7 +38,6 @@ class RoutinesNotifier extends AsyncNotifier<List<Routine>> {
   Future<String?> create(RoutineDraft draft) async {
     try {
       final created = await ref.read(createRoutineUseCaseProvider)(draft);
-      if (!ref.mounted) return null;
       state = AsyncData([...?state.value, created]);
       ref
           .read(appMessengerProvider.notifier)
@@ -62,13 +59,10 @@ class RoutinesNotifier extends AsyncNotifier<List<Routine>> {
     ]);
     try {
       await ref.read(deleteRoutineUseCaseProvider)(routine.id);
-      if (ref.mounted) {
-        ref
-            .read(appMessengerProvider.notifier)
-            .info('Routine « ${routine.name} » supprimée.');
-      }
+      ref
+          .read(appMessengerProvider.notifier)
+          .info('Routine « ${routine.name} » supprimée.');
     } on Object catch (error) {
-      if (!ref.mounted) return;
       state = AsyncData(previous);
       _reportError(error);
     }

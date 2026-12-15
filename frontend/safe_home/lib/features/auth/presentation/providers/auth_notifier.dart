@@ -41,28 +41,26 @@ class AuthNotifier extends Notifier<AuthState> {
         password: password,
         rememberMe: rememberMe,
       );
-      if (ref.mounted) state = Authenticated(user);
+      state = Authenticated(user);
     } on Failure catch (failure) {
-      if (ref.mounted) state = Unauthenticated(errorMessage: failure.message);
+      state = Unauthenticated(errorMessage: failure.message);
     } on Object {
-      if (ref.mounted) {
-        state = const Unauthenticated(errorMessage: unexpectedErrorMessage);
-      }
+      state = const Unauthenticated(errorMessage: unexpectedErrorMessage);
     }
   }
 
   Future<void> logout() async {
     await ref.read(logoutUseCaseProvider)();
-    if (ref.mounted) state = const Unauthenticated();
+    state = const Unauthenticated();
   }
 
   Future<void> _restoreSession() async {
     try {
       final user = await ref.read(restoreSessionUseCaseProvider)();
-      if (!ref.mounted || state is! AuthChecking) return;
+      if (state is! AuthChecking) return;
       state = user == null ? const Unauthenticated() : Authenticated(user);
     } on Object {
-      if (ref.mounted && state is AuthChecking) {
+      if (state is AuthChecking) {
         state = const Unauthenticated();
       }
     }
@@ -71,9 +69,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> _onSessionExpired() async {
     if (state is! Authenticated) return;
     await ref.read(logoutUseCaseProvider)();
-    if (ref.mounted) {
-      state = const Unauthenticated(errorMessage: sessionExpiredMessage);
-    }
+    state = const Unauthenticated(errorMessage: sessionExpiredMessage);
   }
 }
 

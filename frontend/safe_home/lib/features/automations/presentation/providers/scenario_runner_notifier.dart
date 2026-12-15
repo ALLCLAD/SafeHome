@@ -29,7 +29,7 @@ class ScenarioRunnerNotifier extends Notifier<PresetScenario?> {
     } on Object {
       messenger.error('Le scénario n\'a pas pu être lancé.');
     } finally {
-      if (ref.mounted) state = null;
+      state = null;
     }
   }
 }

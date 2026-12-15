@@ -62,7 +62,7 @@ class SecurityActionsNotifier extends Notifier<SecurityAction?> {
     } on Object {
       messenger.error('Action impossible pour le moment.');
     } finally {
-      if (ref.mounted) state = null;
+      state = null;
     }
   }
 }

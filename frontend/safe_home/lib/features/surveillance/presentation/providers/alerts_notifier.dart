@@ -21,7 +21,6 @@ class AlertsNotifier extends AsyncNotifier<List<Alert>> {
     final result = await AsyncValue.guard(
       () => ref.read(getAlertsUseCaseProvider)(),
     );
-    if (!ref.mounted) return;
     if (result.hasError && state.hasValue) {
       if (!silent) _reportError(result.error!);
       return;
@@ -32,7 +31,6 @@ class AlertsNotifier extends AsyncNotifier<List<Alert>> {
   Future<void> resolve(Alert alert) async {
     try {
       final resolved = await ref.read(resolveAlertUseCaseProvider)(alert.id);
-      if (!ref.mounted) return;
       final alerts = state.value ?? const <Alert>[];
       state = AsyncData([
         for (final current in alerts)
@@ -42,7 +40,7 @@ class AlertsNotifier extends AsyncNotifier<List<Alert>> {
           .read(appMessengerProvider.notifier)
           .info('Alerte marquée comme résolue.');
     } on Object catch (error) {
-      if (ref.mounted) _reportError(error);
+      _reportError(error);
     }
   }
 

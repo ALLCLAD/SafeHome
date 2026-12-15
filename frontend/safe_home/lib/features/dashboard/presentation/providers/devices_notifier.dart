@@ -25,7 +25,6 @@ class DevicesNotifier extends AsyncNotifier<List<Device>> {
     final result = await AsyncValue.guard(
       () => ref.read(getDevicesUseCaseProvider)(),
     );
-    if (!ref.mounted) return;
     if (result.hasError && state.hasValue) {
       if (!silent) _reportError(result.error!);
       return;
@@ -41,9 +40,8 @@ class DevicesNotifier extends AsyncNotifier<List<Device>> {
         device,
         command,
       );
-      if (ref.mounted) _replace(updated);
+      _replace(updated);
     } on Object catch (error) {
-      if (!ref.mounted) return;
       _replace(device);
       _reportError(error);
     }

@@ -27,7 +27,7 @@ final systemStatusProvider =
     );
 
 /// Journal d'audit complet. Libéré quand l'écran est quitté.
-class AuditLogNotifier extends AsyncNotifier<List<AuditEntry>> {
+class AuditLogNotifier extends AutoDisposeAsyncNotifier<List<AuditEntry>> {
   @override
   Future<List<AuditEntry>> build() => ref.watch(getAuditLogUseCaseProvider)();
 
