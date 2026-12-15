@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:safe_home/features/automations/domain/entities/preset_scenario.dart';
 import 'package:safe_home/features/automations/domain/entities/routine.dart';
 import 'package:safe_home/features/automations/presentation/widgets/routine_creator_sheet.dart';
+import 'package:safe_home/features/dashboard/presentation/widgets/lock_device_cards.dart';
 import 'package:safe_home/features/dashboard/presentation/widgets/zone_filter_bar.dart';
 import 'package:safe_home/features/surveillance/domain/entities/incident_type.dart';
 import 'package:safe_home/features/surveillance/presentation/widgets/activity_log_tile.dart';
@@ -44,9 +45,11 @@ void main() {
     final repositories = signedIn();
     await pumpSafeHomeApp(tester, repositories);
 
-    expect(find.text('Bonjour, Alex 👋'), findsOneWidget);
-    expect(find.textContaining('2 appareils allumés'), findsOneWidget);
-    expect(find.text('Tous les appareils connectés (6/6)'), findsOneWidget);
+    // Plus de message d'accueil ni d'avatar dans l'en-tête : seule la cloche.
+    expect(find.textContaining('Bonjour'), findsNothing);
+    expect(find.bySemanticsLabel('Mon profil'), findsNothing);
+    expect(find.byTooltip('Notifications'), findsOneWidget);
+    expect(find.text('Tous les appareils connectés (7/7)'), findsOneWidget);
     expect(find.text('Lumière Salon'), findsOneWidget);
 
     // Filtre « Cuisine » : seule la lumière de la cuisine reste.
@@ -65,6 +68,59 @@ void main() {
     expect(repositories.devices.commands.single.id, 3);
     expect(repositories.devices.commands.single.state['state'], 'ON');
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+  });
+
+  testWidgets('porte d\'entrée : ouverture confirmée, fermeture et verrou', (
+    tester,
+  ) async {
+    final repositories = signedIn();
+    await pumpSafeHomeApp(tester, repositories);
+
+    expect(find.text('Serrure Porte d\'Entrée'), findsOneWidget);
+    // Accès rapide en haut de l'accueil (la porte de garage a la même carte).
+    final door = find.ancestor(
+      of: find.text('Serrure Porte d\'Entrée'),
+      matching: find.byType(DoorCard),
+    );
+    Finder inDoor(Finder finder) => find.descendant(of: door, matching: finder);
+    expect(inDoor(find.text('Verrouillée')), findsOneWidget);
+
+    // Ouverture : confirmation demandée, rien n'est envoyé si annulée.
+    await tester.tap(inDoor(find.text('Ouvrir la porte')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(repositories.devices.commands, isEmpty);
+
+    await tester.tap(inDoor(find.text('Ouvrir la porte')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Ouvrir'));
+    await tester.pumpAndSettle();
+    expect(repositories.devices.commands.last.id, 7);
+    expect(repositories.devices.commands.last.state, {
+      'state': 'OPEN',
+      'open': true,
+    });
+    expect(inDoor(find.text('Ouverte')), findsOneWidget);
+    // Porte ouverte : pas de bouton de verrou.
+    expect(inDoor(find.byTooltip('Verrouiller')), findsNothing);
+
+    // Fermeture (sans confirmation) : la porte est reverrouillée.
+    await tester.tap(inDoor(find.text('Fermer la porte')));
+    await tester.pumpAndSettle();
+    expect(repositories.devices.commands.last.state, {
+      'state': 'LOCKED',
+      'open': false,
+    });
+
+    // Déverrouillage sans ouvrir.
+    await tester.tap(inDoor(find.byTooltip('Déverrouiller')));
+    await tester.pumpAndSettle();
+    expect(repositories.devices.commands.last.state, {
+      'state': 'UNLOCKED',
+      'open': false,
+    });
+    expect(inDoor(find.text('Déverrouillée')), findsOneWidget);
   });
 
   testWidgets('thermostat : ouverture du détail et réglage de la consigne', (

@@ -97,6 +97,9 @@ class Device {
       !isOpen && state['state'] != 'UNLOCKED' && state['state'] != 'OPEN';
   bool get isGarageDoor => type == DeviceType.lock && zone == Zone.garage;
 
+  /// Serrure de la porte d'entrée (zone Salon) : ouverture à distance.
+  bool get isEntranceDoor => type == DeviceType.lock && zone == Zone.salon;
+
   // Volet : position = pourcentage d'ouverture (0 = fermé, 100 = ouvert)
   int get shutterPosition => _int('position', fallback: 0).clamp(0, 100);
   int get shutterClosedPercent => 100 - shutterPosition;

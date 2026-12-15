@@ -64,6 +64,14 @@ List<Device> sampleDevices() => const [
     state: {'motion': false},
     isOnline: true,
   ),
+  Device(
+    id: 7,
+    name: 'Serrure Porte d\'Entrée',
+    zone: Zone.salon,
+    type: DeviceType.lock,
+    state: {'state': 'LOCKED', 'open': false},
+    isOnline: true,
+  ),
 ];
 
 class FakeDeviceRepository implements DeviceRepository {
@@ -246,4 +254,14 @@ class FakePushNotificationService extends PushNotificationService {
 
   @override
   Future<void> unregister() async => unregisterCalls++;
+
+  /// Données de la notification ayant lancé l'application.
+  Map<String, dynamic>? launchData;
+
+  @override
+  Map<String, dynamic>? takeLaunchData() {
+    final data = launchData;
+    launchData = null;
+    return data;
+  }
 }

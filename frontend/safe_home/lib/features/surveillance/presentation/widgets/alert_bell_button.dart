@@ -6,7 +6,8 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/safe_home_header.dart';
 import '../providers/security_view_providers.dart';
 
-/// Cloche d'en-tête : nombre d'alertes actives, ouvre la liste des alertes.
+/// Cloche d'en-tête : nombre d'alertes actives, ouvre le centre de
+/// notifications.
 class AlertBellButton extends ConsumerWidget {
   const AlertBellButton({super.key});
 
@@ -14,7 +15,7 @@ class AlertBellButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return NotificationBellButton(
       unreadCount: ref.watch(activeAlertCountProvider),
-      onPressed: () => context.go(AppRoutes.alerts),
+      onPressed: () => context.push(AppRoutes.notifications),
     );
   }
 }

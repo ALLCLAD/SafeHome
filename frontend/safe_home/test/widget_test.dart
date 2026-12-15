@@ -6,6 +6,7 @@ import 'package:safe_home/core/theme/app_theme.dart';
 import 'package:safe_home/core/utils/validators.dart';
 import 'package:safe_home/core/widgets/primary_action_button.dart';
 import 'package:safe_home/core/widgets/safe_text_field.dart';
+import 'package:safe_home/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:safe_home/features/profile/presentation/screens/profile_screen.dart';
 
 import 'helpers/auth_fakes.dart';
@@ -44,7 +45,7 @@ void main() {
       TestRepositories(auth: FakeAuthRepository(restoredUser: testUser)),
     );
 
-    expect(find.textContaining('Bonjour, Alex'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 
   testWidgets('le formulaire de connexion affiche les erreurs de validation', (
@@ -66,7 +67,7 @@ void main() {
     await pumpSafeHomeApp(tester, repositories);
 
     await fillLoginForm(tester);
-    expect(find.textContaining('Bonjour, Alex'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(repositories.auth.lastLogin?.rememberMe, isTrue);
 
     await tester.tap(find.text('Profil'));

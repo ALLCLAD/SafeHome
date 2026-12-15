@@ -8,7 +8,11 @@ extension DeviceVisuals on Device {
   IconData get icon => switch (type) {
     DeviceType.light => Icons.lightbulb_outline,
     DeviceType.lock =>
-      isGarageDoor ? Icons.garage_outlined : Icons.lock_outline,
+      isGarageDoor
+          ? Icons.garage_outlined
+          : isEntranceDoor
+          ? Icons.door_front_door_outlined
+          : Icons.lock_outline,
     DeviceType.shutter => Icons.blinds_closed,
     DeviceType.thermostat => Icons.thermostat,
     DeviceType.smokeSensor => Icons.local_fire_department_outlined,

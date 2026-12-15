@@ -66,7 +66,7 @@ class NotificationBellButton extends StatelessWidget {
     return IconButton(
       onPressed: onPressed,
       tooltip: switch (unreadCount) {
-        0 => 'Alertes',
+        0 => 'Notifications',
         1 => '1 alerte active',
         _ => '$unreadCount alertes actives',
       },

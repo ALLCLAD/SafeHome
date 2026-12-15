@@ -33,3 +33,12 @@ final deviceByIdProvider = Provider.family<Device?, int>((ref, id) {
   }
   return null;
 });
+
+/// Porte d'entrée (accès rapide de l'accueil), `null` si absente.
+final entranceDoorProvider = Provider<Device?>((ref) {
+  final devices = ref.watch(devicesNotifierProvider).valueOrNull ?? const [];
+  for (final device in devices) {
+    if (device.isEntranceDoor) return device;
+  }
+  return null;
+});

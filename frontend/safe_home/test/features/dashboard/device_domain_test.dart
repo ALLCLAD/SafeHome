@@ -59,7 +59,7 @@ void main() {
     test('porte de garage : ouverture réelle (contrat maquette)', () {
       final garage = byId(5);
       expect(garage.isOpen, isFalse);
-      expect(DeviceCommand.garageDoor(open: true).applyTo(garage), {
+      expect(DeviceCommand.door(open: true).applyTo(garage), {
         'state': 'OPEN',
         'open': true,
       });

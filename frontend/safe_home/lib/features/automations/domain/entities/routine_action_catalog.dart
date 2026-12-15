@@ -34,8 +34,8 @@ abstract final class RoutineActionCatalog {
         option('Éteindre', DeviceCommand.power(on: false)),
       ],
       DeviceType.lock when device.isGarageDoor => [
-        option('Fermer', DeviceCommand.garageDoor(open: false)),
-        option('Ouvrir', DeviceCommand.garageDoor(open: true)),
+        option('Fermer', DeviceCommand.door(open: false)),
+        option('Ouvrir', DeviceCommand.door(open: true)),
       ],
       DeviceType.lock => [
         option('Verrouiller', DeviceCommand.lock(locked: true)),

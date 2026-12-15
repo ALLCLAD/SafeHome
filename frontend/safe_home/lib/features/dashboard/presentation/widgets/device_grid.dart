@@ -8,7 +8,8 @@ import 'lock_device_cards.dart';
 
 /// Disposition des équipements fidèle à la maquette : premier éclairage
 /// en carte pleine largeur, tuiles en deux colonnes, porte de garage en
-/// carte pleine largeur à la fin.
+/// carte pleine largeur à la fin. La porte d'entrée, en accès rapide en
+/// haut de l'accueil, n'est pas répétée ici.
 class DeviceGrid extends StatelessWidget {
   const DeviceGrid({
     super.key,
@@ -30,7 +31,10 @@ class DeviceGrid extends StatelessWidget {
     final garageDoors = devices.where((d) => d.isGarageDoor).toList();
     final tiles = [
       for (final device in devices)
-        if (device != featured && !device.isGarageDoor) device,
+        if (device != featured &&
+            !device.isGarageDoor &&
+            !device.isEntranceDoor)
+          device,
     ];
 
     return Column(
@@ -60,7 +64,7 @@ class DeviceGrid extends StatelessWidget {
           const SizedBox(height: spacing),
         ],
         for (final door in garageDoors) ...[
-          GarageDoorCard(
+          DoorCard(
             device: door,
             onCommand: (command) => onCommand(door, command),
           ),
